@@ -1,0 +1,33 @@
+import Link from "next/link";
+import { User } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+
+export function Header() {
+  return (
+    <header className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
+      <div className="mx-auto flex h-14 w-full max-w-md items-center justify-between px-4">
+        <Link
+          href="/"
+          className="flex items-center gap-2 text-lg font-bold tracking-tight text-zinc-50"
+        >
+          <span className="flex size-7 items-center justify-center rounded-xl bg-violet-500/15 text-xs font-extrabold text-violet-400 ring-1 ring-violet-500/30">
+            RL
+          </span>
+          <span>RoleLog</span>
+        </Link>
+
+        <Link
+          href="/profile"
+          aria-label="Perfil"
+          className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+        >
+          <Avatar className="size-8 border border-zinc-800 bg-zinc-900">
+            <AvatarFallback className="bg-zinc-900 text-zinc-300">
+              <User className="size-4" />
+            </AvatarFallback>
+          </Avatar>
+        </Link>
+      </div>
+    </header>
+  );
+}
