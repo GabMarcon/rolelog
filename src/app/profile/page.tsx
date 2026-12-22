@@ -38,6 +38,7 @@ export default async function ProfilePage() {
   const myCard = allCards.find((c) => c.userId === user.id) ?? null;
   const completedCount = myCard?.challengesCompleted ?? 0;
   const failedCount = myCard?.challengesFailed ?? 0;
+  const challengePoints = myCard?.challengePoints ?? 0;
   const resolvedTotal = completedCount + failedCount;
   const successRate =
     resolvedTotal > 0 ? Math.round((completedCount / resolvedTotal) * 100) : 0;
@@ -140,7 +141,12 @@ export default async function ProfilePage() {
               <p className="text-xs font-medium text-zinc-400">
                 Desafios Cumpridos
               </p>
-              <p className="text-xl font-bold text-zinc-50">{completedCount}</p>
+              <p className="text-xl font-bold text-zinc-50">
+                {completedCount}{" "}
+                <span className="text-sm font-semibold text-violet-400">
+                  ({challengePoints} pts)
+                </span>
+              </p>
             </div>
           </div>
 

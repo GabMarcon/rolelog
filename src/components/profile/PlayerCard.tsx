@@ -99,8 +99,7 @@ export function PlayerCard({
           <div className="mt-1.5 flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-200">
               <Zap className="size-3" strokeWidth={2} />
-              {stats.challengesCompleted}{" "}
-              {stats.challengesCompleted === 1 ? "desafio" : "desafios"}
+              {stats.challengesCompleted} · {stats.challengePoints} pts
             </span>
             {stats.awards.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">

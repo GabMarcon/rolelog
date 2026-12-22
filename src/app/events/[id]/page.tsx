@@ -26,6 +26,7 @@ import {
   EventChallenges,
   type EventChallengeItem,
 } from "@/components/events/EventChallenges";
+import type { CatalogChallengeItem } from "@/components/challenges/ChallengeCatalogDialog";
 import { MediaGallery } from "@/components/events/MediaGallery";
 import type { CustomStickerItem } from "@/app/stickers/actions";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,8 @@ export default async function EventDetailPage({
     { data: currentProfile },
     { data: stickersRaw },
     { data: eventChallengesRaw },
+    { data: allCatalogRaw },
+    { data: allCompletedRaw },
   ] = await Promise.all([
     supabase
       .from("events")
@@ -129,8 +132,11 @@ export default async function EventDetailPage({
         `
         id,
         user_id,
+        challenge_id,
         title,
         status,
+        difficulty,
+        points,
         created_at,
         profiles:user_id (
           id,
@@ -140,11 +146,47 @@ export default async function EventDetailPage({
         ),
         challenge:challenge_id (
           difficulty
+        ),
+        proof:proof_media_id (
+          id,
+          url,
+          type
         )
       `
       )
       .eq("event_id", id)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("challenges")
+      .select(
+        `
+        id,
+        title,
+        difficulty,
+        created_by,
+        creator:created_by (
+          nickname,
+          name
+        )
+      `
+      )
+      .eq("archived", false)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("event_challenges")
+      .select(
+        `
+        challenge_id,
+        user_id,
+        profiles:user_id (
+          id,
+          name,
+          nickname,
+          avatar_url
+        )
+      `
+      )
+      .eq("status", "completed"),
   ]);
 
   if (!event) {
@@ -217,18 +259,79 @@ export default async function EventDetailPage({
       const ch = Array.isArray(row.challenge)
         ? row.challenge[0]
         : row.challenge;
+      const proof = Array.isArray(row.proof) ? row.proof[0] : row.proof;
+      const diff =
+        ((row.difficulty as EventChallengeItem["difficulty"] | null) ??
+          (ch?.difficulty as EventChallengeItem["difficulty"] | null) ??
+          "medium");
+      const pts =
+        typeof row.points === "number"
+          ? row.points
+          : diff === "easy"
+            ? 10
+            : diff === "hard"
+              ? 50
+              : 25;
       return {
         id: row.id,
         user_id: row.user_id,
         title: row.title,
         status: row.status as EventChallengeItem["status"],
-        difficulty:
-          ((ch?.difficulty as EventChallengeItem["difficulty"]) ?? "medium"),
+        difficulty: diff,
+        points: pts,
         created_at: row.created_at,
         profile: (prof ?? null) as ProfileSummary | null,
+        proofMedia: proof
+          ? {
+              id: proof.id as string,
+              url: proof.url as string,
+              type: proof.type as "image" | "video",
+            }
+          : null,
       };
     }
   );
+
+  // Mapa de quem já cumpriu cada desafio do catálogo
+  const completersByChallenge = new Map<string, Map<string, ProfileSummary>>();
+  for (const row of allCompletedRaw ?? []) {
+    const cid = row.challenge_id as string | null;
+    const uid = row.user_id as string | null;
+    if (!cid || !uid) continue;
+    const prof = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+    if (!completersByChallenge.has(cid)) {
+      completersByChallenge.set(cid, new Map());
+    }
+    if (prof) {
+      completersByChallenge.get(cid)!.set(uid, prof as ProfileSummary);
+    }
+  }
+
+  const activeByMeInEvent = new Set(
+    (eventChallengesRaw ?? [])
+      .filter((r) => r.user_id === user.id && r.status === "active")
+      .map((r) => r.challenge_id as string | null)
+      .filter((cid): cid is string => Boolean(cid))
+  );
+
+  const catalog: CatalogChallengeItem[] = (allCatalogRaw ?? []).map((row) => {
+    const creator = Array.isArray(row.creator) ? row.creator[0] : row.creator;
+    const completerMap = completersByChallenge.get(row.id);
+    const completers = completerMap ? Array.from(completerMap.values()) : [];
+    return {
+      id: row.id,
+      title: row.title,
+      difficulty: row.difficulty as CatalogChallengeItem["difficulty"],
+      created_by: row.created_by as string | null,
+      creatorName:
+        (creator?.nickname as string | undefined) ||
+        (creator?.name as string | undefined) ||
+        null,
+      completers,
+      completedByMe: Boolean(completerMap?.has(user.id)),
+      activeInThisEvent: activeByMeInEvent.has(row.id),
+    };
+  });
 
   return (
     <div className="space-y-4">
@@ -333,6 +436,7 @@ export default async function EventDetailPage({
         eventId={event.id}
         currentUserId={user.id}
         challenges={eventChallenges}
+        catalog={catalog}
       />
 
       {/* Galeria + Upload + Modal */}

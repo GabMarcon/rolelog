@@ -21,6 +21,7 @@ export type PlayerCardStats = {
   };
   challengesCompleted: number;
   challengesFailed: number;
+  challengePoints: number;
   awards: PlayerAward[];
 };
 
@@ -50,7 +51,7 @@ export async function getAllPlayerCardStats(): Promise<PlayerCardStats[]> {
     supabase.from("media").select("user_id"),
     supabase.from("interactions").select("user_id"),
     supabase.from("quotes").select("submitted_by"),
-    supabase.from("event_challenges").select("user_id, status"),
+    supabase.from("event_challenges").select("user_id, status, difficulty, points"),
     supabase
       .from("awards")
       .select("id, title, category, period_label, winner_id, status")
@@ -97,12 +98,25 @@ export async function getAllPlayerCardStats(): Promise<PlayerCardStats[]> {
 
   const challengeCompletedCount = new Map<string, number>();
   const challengeFailedCount = new Map<string, number>();
+  const challengePointsMap = new Map<string, number>();
   for (const c of challenges) {
     if (!c.user_id) continue;
     if (c.status === "completed") {
       challengeCompletedCount.set(
         c.user_id,
         (challengeCompletedCount.get(c.user_id) ?? 0) + 1
+      );
+      const pts =
+        typeof c.points === "number"
+          ? c.points
+          : c.difficulty === "easy"
+            ? 10
+            : c.difficulty === "hard"
+              ? 50
+              : 25;
+      challengePointsMap.set(
+        c.user_id,
+        (challengePointsMap.get(c.user_id) ?? 0) + pts
       );
     } else if (c.status === "failed") {
       challengeFailedCount.set(
@@ -112,14 +126,14 @@ export async function getAllPlayerCardStats(): Promise<PlayerCardStats[]> {
     }
   }
 
-  // Raw resenha score para normalizar entre membros
+  // Raw resenha score para normalizar entre membros (inclui bônus de pontos de desafio)
   const rawResenha = new Map<string, number>();
   for (const p of profiles) {
     const uid = p.id as string;
     const score =
       (interactionCount.get(uid) ?? 0) * 1 +
       (quoteCount.get(uid) ?? 0) * 3 +
-      (challengeCompletedCount.get(uid) ?? 0) * 5;
+      Math.round((challengePointsMap.get(uid) ?? 0) * 0.25);
     rawResenha.set(uid, score);
   }
   const maxResenha = Math.max(1, ...Array.from(rawResenha.values()));
@@ -193,6 +207,7 @@ export async function getAllPlayerCardStats(): Promise<PlayerCardStats[]> {
       },
       challengesCompleted: challengeCompletedCount.get(uid) ?? 0,
       challengesFailed: challengeFailedCount.get(uid) ?? 0,
+      challengePoints: challengePointsMap.get(uid) ?? 0,
       awards: userAwards,
     };
   });
