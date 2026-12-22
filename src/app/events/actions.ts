@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { sendPushToGroup } from "@/lib/push";
 import type { EventType, ParticipantStatus } from "@/lib/events";
 
 export type CreateEventPayload = {
@@ -172,6 +173,15 @@ export async function createEventAction(
       };
     }
   }
+
+  void sendPushToGroup(user.id, {
+    title:
+      payload.event_type === "trip"
+        ? "Nova viagem no RoleLog"
+        : "Novo rolê no RoleLog",
+    body: `${fallbackNickname} criou: ${title}`,
+    url: `/events/${event.id}`,
+  });
 
   revalidatePath("/");
   revalidatePath("/map");

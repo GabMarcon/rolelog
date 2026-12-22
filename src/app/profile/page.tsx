@@ -14,6 +14,7 @@ import { getAllPlayerCardStats } from "@/lib/gamification";
 import { PlayerCard } from "@/components/profile/PlayerCard";
 import { ProfileForm } from "./ProfileForm";
 import { AvatarUploader } from "./AvatarUploader";
+import { PushToggle } from "./PushToggle";
 
 export default async function ProfilePage() {
   const supabase = await createClient();
@@ -151,6 +152,8 @@ export default async function ProfilePage() {
           </div>
         </CardContent>
       </Card>
+
+      <PushToggle />
 
       <Card className="rounded-2xl border-zinc-800 bg-zinc-900/80">
         <CardHeader>

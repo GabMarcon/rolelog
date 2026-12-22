@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { sendPushToGroup } from "@/lib/push";
 
 export type ChallengeDifficulty = "easy" | "medium" | "hard";
 export type EventChallengeStatus = "active" | "completed" | "failed";
@@ -94,6 +95,14 @@ export async function updateEventChallengeStatusAction(
   if (error) {
     console.error("[updateEventChallengeStatusAction] erro:", error);
     return { error: `Erro ao atualizar desafio: ${error.message}` };
+  }
+
+  if (status === "completed") {
+    void sendPushToGroup(user.id, {
+      title: "Desafio cumprido no rolê",
+      body: "Alguém acabou de completar um desafio!",
+      url: `/events/${eventId}`,
+    });
   }
 
   revalidatePath(`/events/${eventId}`);

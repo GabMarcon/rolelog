@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { sendPushToGroup } from "@/lib/push";
 
 export async function createPollAction(payload: {
   title: string;
@@ -55,6 +56,12 @@ export async function createPollAction(payload: {
     console.error("[createPollAction] erro ao criar opções:", optErr);
     return { error: `Erro ao salvar opções: ${optErr.message}` };
   }
+
+  void sendPushToGroup(user.id, {
+    title: "Nova enquete Bora?",
+    body: `${title} — vote agora!`,
+    url: "/",
+  });
 
   revalidatePath("/");
   return {};

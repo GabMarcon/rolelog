@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { sendPushToGroup } from "@/lib/push";
 
 export async function createQuoteAction(payload: {
   content: string;
@@ -64,6 +65,12 @@ export async function createQuoteAction(payload: {
     console.error("[createQuoteAction] erro ao salvar pérola:", error);
     return { error: `Não foi possível salvar a pérola: ${error.message}` };
   }
+
+  void sendPushToGroup(user.id, {
+    title: "Nova pérola no mural",
+    body: `"${content.slice(0, 90)}"`,
+    url: "/quotes",
+  });
 
   revalidatePath("/quotes");
   revalidatePath("/wrapped");
