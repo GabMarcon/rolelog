@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { User } from "lucide-react";
+import { Map, User } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export function Header() {
@@ -25,17 +25,27 @@ export function Header() {
           <span>RoleLog</span>
         </Link>
 
-        <Link
-          href="/profile"
-          aria-label="Perfil"
-          className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
-        >
-          <Avatar className="size-8 border border-zinc-800 bg-zinc-900">
-            <AvatarFallback className="bg-zinc-900 text-zinc-300">
-              <User className="size-4" strokeWidth={1.75} />
-            </AvatarFallback>
-          </Avatar>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/map"
+            aria-label="Mapa dos Rolês"
+            className="flex size-8 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-violet-500/50 hover:text-violet-300"
+          >
+            <Map className="size-4" strokeWidth={1.75} />
+          </Link>
+
+          <Link
+            href="/profile"
+            aria-label="Perfil"
+            className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+          >
+            <Avatar className="size-8 border border-zinc-800 bg-zinc-900">
+              <AvatarFallback className="bg-zinc-900 text-zinc-300">
+                <User className="size-4" strokeWidth={1.75} />
+              </AvatarFallback>
+            </Avatar>
+          </Link>
+        </div>
       </div>
     </header>
   );

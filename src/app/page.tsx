@@ -1,7 +1,60 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { EventFeed } from "@/components/events/EventFeed";
+import {
+  OnThisDayCard,
+  type OnThisDayMemory,
+} from "@/components/events/OnThisDayCard";
 import type { EventCardData, ProfileSummary } from "@/lib/events";
+
+function findOnThisDayMemory(events: EventCardData[]): OnThisDayMemory | null {
+  const now = new Date();
+  const todayParts = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "America/Sao_Paulo",
+  })
+    .format(now)
+    .split("-")
+    .map(Number);
+
+  const [curY, curM, curD] = todayParts;
+
+  for (const ev of events) {
+    const [y, m, d] = ev.event_date.split("-").map(Number);
+    if (!y || !m || !d) continue;
+
+    const monthsDiff = (curY - y) * 12 + (curM - m);
+    const sameDay = d === curD;
+
+    if (!sameDay || monthsDiff <= 0) continue;
+
+    let label: string | null = null;
+    if (m === curM && y < curY) {
+      const years = curY - y;
+      label = years === 1 ? "Há 1 ano" : `Há ${years} anos`;
+    } else if (monthsDiff === 1) {
+      label = "Há 1 mês";
+    } else if (monthsDiff === 3) {
+      label = "Há 3 meses";
+    } else if (monthsDiff === 6) {
+      label = "Há 6 meses";
+    }
+
+    if (label) {
+      const firstImg = ev.media.find((item) => item.type === "image");
+      return {
+        id: ev.id,
+        title: ev.title,
+        label,
+        coverUrl: firstImg?.url ?? null,
+      };
+    }
+  }
+
+  return null;
+}
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -90,5 +143,12 @@ export default async function HomePage() {
     };
   });
 
-  return <EventFeed events={events} />;
+  const memory = findOnThisDayMemory(events);
+
+  return (
+    <div className="space-y-4">
+      {memory && <OnThisDayCard memory={memory} />}
+      <EventFeed events={events} />
+    </div>
+  );
 }

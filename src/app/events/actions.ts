@@ -12,6 +12,8 @@ export type CreateEventPayload = {
   event_date: string;
   end_date: string | null;
   location_name: string;
+  lat: number | null;
+  lng: number | null;
   vibe_tags: string[];
   soundtrack_url: string;
   disposable_camera: boolean;
@@ -111,6 +113,8 @@ export async function createEventAction(
       event_date: eventDate,
       end_date: sanitizedEndDate,
       location_name: payload.location_name?.trim() || null,
+      lat: typeof payload.lat === "number" && Number.isFinite(payload.lat) ? payload.lat : null,
+      lng: typeof payload.lng === "number" && Number.isFinite(payload.lng) ? payload.lng : null,
       vibe_tags: Array.isArray(payload.vibe_tags) ? payload.vibe_tags : [],
       soundtrack_url: payload.soundtrack_url?.trim() || null,
       reveal_at: revealAt,
@@ -170,6 +174,7 @@ export async function createEventAction(
   }
 
   revalidatePath("/");
+  revalidatePath("/map");
   revalidatePath("/wrapped");
   redirect(`/events/${event.id}`);
 }
@@ -219,6 +224,8 @@ export async function updateEventAction(
       event_date: eventDate,
       end_date: sanitizedEndDate,
       location_name: payload.location_name?.trim() || null,
+      lat: typeof payload.lat === "number" && Number.isFinite(payload.lat) ? payload.lat : null,
+      lng: typeof payload.lng === "number" && Number.isFinite(payload.lng) ? payload.lng : null,
       vibe_tags: Array.isArray(payload.vibe_tags) ? payload.vibe_tags : [],
       soundtrack_url: payload.soundtrack_url?.trim() || null,
       reveal_at: revealAt,
@@ -300,6 +307,7 @@ export async function updateEventAction(
 
   revalidatePath("/");
   revalidatePath(`/events/${eventId}`);
+  revalidatePath("/map");
   revalidatePath("/wrapped");
   redirect(`/events/${eventId}`);
 }

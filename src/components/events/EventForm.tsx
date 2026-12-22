@@ -11,6 +11,7 @@ import {
   Music,
   Plane,
   Plus,
+  Search,
   Sparkles,
   Users,
   X,
@@ -38,6 +39,8 @@ export type EventFormInitialData = {
   event_date: string;
   end_date: string | null;
   location_name: string | null;
+  lat?: number | null;
+  lng?: number | null;
   vibe_tags: string[];
   soundtrack_url: string | null;
   reveal_at: string | null;
@@ -75,6 +78,12 @@ export function EventForm({
   const [locationName, setLocationName] = useState(
     initialData?.location_name ?? ""
   );
+  const [lat, setLat] = useState<number | null>(initialData?.lat ?? null);
+  const [lng, setLng] = useState<number | null>(initialData?.lng ?? null);
+  const [searchingLocation, setSearchingLocation] = useState(false);
+  const [locationResults, setLocationResults] = useState<
+    Array<{ display_name: string; lat: string; lon: string }>
+  >([]);
   const [description, setDescription] = useState(
     initialData?.description ?? ""
   );
@@ -125,6 +134,40 @@ export function EventForm({
     setGuests((prev) => prev.filter((g) => g !== guest));
   };
 
+  const handleSearchLocation = async () => {
+    const q = locationName.trim();
+    if (!q) {
+      toast.error("Digite um local ou cidade para buscar no mapa.");
+      return;
+    }
+
+    setSearchingLocation(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=4&q=${encodeURIComponent(q)}`,
+        {
+          headers: { Accept: "application/json" },
+        }
+      );
+      if (!res.ok) throw new Error("Falha na busca");
+      const data = (await res.json()) as Array<{
+        display_name: string;
+        lat: string;
+        lon: string;
+      }>;
+      if (data.length === 0) {
+        toast.error("Nenhum local encontrado. Você pode salvar sem pino.");
+        setLocationResults([]);
+      } else {
+        setLocationResults(data);
+      }
+    } catch {
+      toast.error("Não foi possível consultar o mapa agora.");
+    } finally {
+      setSearchingLocation(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -141,6 +184,8 @@ export function EventForm({
         event_date: eventDate,
         end_date: eventType === "trip" ? endDate || null : null,
         location_name: locationName,
+        lat,
+        lng,
         vibe_tags: selectedTags,
         soundtrack_url: soundtrackUrl,
         disposable_camera: disposableCamera,
@@ -275,26 +320,91 @@ export function EventForm({
           )}
         </div>
 
-        {/* Local / Destino */}
+        {/* Local / Destino + Busca Nominatim */}
         <div className="space-y-1.5">
-          <label
-            htmlFor="event-location"
-            className="flex items-center gap-1.5 text-xs font-medium text-zinc-300"
-          >
-            <MapPin className="size-3.5 text-zinc-400" strokeWidth={1.75} />
-            {eventType === "trip" ? "Destino" : "Local"}
-          </label>
-          <Input
-            id="event-location"
-            value={locationName}
-            onChange={(e) => setLocationName(e.target.value)}
-            placeholder={
-              eventType === "trip"
-                ? "Ex: Praia do Rosa, SC"
-                : "Ex: Bar do Zé, Centro"
-            }
-            className="rounded-xl border-zinc-800 bg-zinc-950 text-zinc-50 placeholder:text-zinc-500"
-          />
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="event-location"
+              className="flex items-center gap-1.5 text-xs font-medium text-zinc-300"
+            >
+              <MapPin className="size-3.5 text-zinc-400" strokeWidth={1.75} />
+              {eventType === "trip" ? "Destino" : "Local"}
+            </label>
+            {lat !== null && lng !== null && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLat(null);
+                  setLng(null);
+                }}
+                className="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300"
+              >
+                <Check className="size-3" strokeWidth={2.5} />
+                Pino salvo (limpar)
+              </button>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <Input
+              id="event-location"
+              value={locationName}
+              onChange={(e) => {
+                setLocationName(e.target.value);
+                if (locationResults.length > 0) setLocationResults([]);
+              }}
+              placeholder={
+                eventType === "trip"
+                  ? "Ex: Praia do Rosa, SC"
+                  : "Ex: Bar do Zé, Centro"
+              }
+              className="rounded-xl border-zinc-800 bg-zinc-950 text-zinc-50 placeholder:text-zinc-500"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              disabled={searchingLocation}
+              onClick={handleSearchLocation}
+              aria-label="Buscar coordenadas no mapa"
+              title="Buscar no mapa"
+              className="shrink-0 rounded-xl border-zinc-800 bg-zinc-950 text-zinc-200 hover:bg-zinc-800"
+            >
+              {searchingLocation ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Search className="size-4" strokeWidth={1.75} />
+              )}
+            </Button>
+          </div>
+
+          {locationResults.length > 0 && (
+            <div className="space-y-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1.5">
+              {locationResults.map((item, idx) => (
+                <button
+                  key={`${item.lat}-${item.lon}-${idx}`}
+                  type="button"
+                  onClick={() => {
+                    const shortLabel = item.display_name
+                      .split(",")
+                      .slice(0, 2)
+                      .join(",")
+                      .trim();
+                    setLocationName(shortLabel || item.display_name);
+                    setLat(Number(item.lat));
+                    setLng(Number(item.lon));
+                    setLocationResults([]);
+                    toast.success("Localização marcada no mapa.");
+                  }}
+                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-zinc-300 transition-colors hover:bg-zinc-900 hover:text-zinc-50"
+                >
+                  <MapPin
+                    className="mt-0.5 size-3.5 shrink-0 text-violet-400"
+                    strokeWidth={1.75}
+                  />
+                  <span className="line-clamp-2">{item.display_name}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Descrição / Pós-créditos */}
