@@ -46,3 +46,15 @@ src/
 ### 4. REGRA DE ICONOGRAFIA (ZERO EMOJIS)
 - Nunca utilize emojis Unicode em botões, títulos, badges, toasts, estados vazios ou reações da interface.
 - Utilize exclusivamente ícones SVG vetoriais modernos do `lucide-react` (com `strokeWidth={1.75}` ou `2`) ou SVGs inline minimalistas e otimizados.
+
+## Versão Atual: v1.0.0
+
+Lançamento inicial completo em produção (PWA mobile-first com autenticação fechada, Rolês e Viagens, upload direto para Cloudflare R2, Modo Câmera Descartável, reações SVG, Mural de Pérolas e Retrospectivas estilo Stories).
+
+## Roadmap v2.0
+
+- **Mapa de Rolês:** visualização geográfica dos locais e destinos visitados pelo grupo.
+- **Figurinhas Customizadas:** pack de stickers internos do grupo para usar em mídias e comentários.
+- **Avatar no R2:** upload e recorte de foto de perfil armazenada no Cloudflare R2.
+- **Push Notifications:** notificações PWA para novos rolês, revelação da Câmera Descartável e pérolas.
+- **Oscar / Minigames:** votações anuais de categorias do grupo e minigames interativos baseados no histórico.
