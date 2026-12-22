@@ -1,7 +1,15 @@
 -- =============================================================================
--- RoleLog v1.0 — Script de correção de Perfis órfãos e Políticas de RLS
+-- RoleLog v1.0 — Script de correção de Privilégios (GRANT), Perfis e RLS
 -- Seguro para rodar múltiplas vezes no SQL Editor do Supabase.
 -- =============================================================================
+
+-- 0. PRIVILÉGIOS DE SCHEMA E TABELAS (corrige "permission denied for table ...")
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to authenticated, service_role;
+grant all on all sequences in schema public to authenticated, service_role;
+grant all on all routines in schema public to authenticated, service_role;
+alter default privileges in schema public grant all on tables to authenticated, service_role;
+alter default privileges in schema public grant all on sequences to authenticated, service_role;
 
 -- 1. BACKFILL DE PROFILES:
 -- Insere em public.profiles qualquer usuário já existente em auth.users
