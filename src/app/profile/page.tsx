@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Calendar, Mail, Zap } from "lucide-react";
+import { Calendar, Mail, Users, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -8,7 +8,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createClient } from "@/lib/supabase/server";
+import { getAllPlayerCardStats } from "@/lib/gamification";
+import { PlayerCard } from "@/components/profile/PlayerCard";
 import { ProfileForm } from "./ProfileForm";
 import { AvatarUploader } from "./AvatarUploader";
 
@@ -22,24 +25,18 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
-  const [{ data: profile }, { data: myChallenges }] = await Promise.all([
+  const [{ data: profile }, allCards] = await Promise.all([
     supabase
       .from("profiles")
       .select("name, nickname, avatar_url, created_at")
       .eq("id", user.id)
       .maybeSingle(),
-    supabase
-      .from("event_challenges")
-      .select("status")
-      .eq("user_id", user.id),
+    getAllPlayerCardStats(),
   ]);
 
-  const completedCount = (myChallenges ?? []).filter(
-    (c) => c.status === "completed"
-  ).length;
-  const failedCount = (myChallenges ?? []).filter(
-    (c) => c.status === "failed"
-  ).length;
+  const myCard = allCards.find((c) => c.userId === user.id) ?? null;
+  const completedCount = myCard?.challengesCompleted ?? 0;
+  const failedCount = myCard?.challengesFailed ?? 0;
   const resolvedTotal = completedCount + failedCount;
   const successRate =
     resolvedTotal > 0 ? Math.round((completedCount / resolvedTotal) * 100) : 0;
@@ -100,6 +97,37 @@ export default async function ProfilePage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Cartinha de Perfil + Elenco do Grupo */}
+      {allCards.length > 0 && (
+        <Tabs defaultValue="mine" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-1">
+            <TabsTrigger
+              value="mine"
+              className="rounded-xl text-xs font-semibold data-[state=active]:bg-violet-500 data-[state=active]:text-zinc-50"
+            >
+              Minha Cartinha
+            </TabsTrigger>
+            <TabsTrigger
+              value="squad"
+              className="gap-1.5 rounded-xl text-xs font-semibold data-[state=active]:bg-violet-500 data-[state=active]:text-zinc-50"
+            >
+              <Users className="size-3.5" strokeWidth={1.75} />
+              Elenco ({allCards.length})
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="mine" className="mt-3">
+            {myCard && <PlayerCard stats={myCard} />}
+          </TabsContent>
+
+          <TabsContent value="squad" className="mt-3 space-y-3">
+            {allCards.map((card) => (
+              <PlayerCard key={card.userId} stats={card} compact />
+            ))}
+          </TabsContent>
+        </Tabs>
+      )}
 
       <Card className="rounded-2xl border-zinc-800 bg-zinc-900/80">
         <CardContent className="flex items-center justify-between gap-4 p-4">
