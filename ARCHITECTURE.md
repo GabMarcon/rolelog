@@ -47,8 +47,14 @@ src/
 - Nunca utilize emojis Unicode em botões, títulos, badges, toasts, estados vazios ou reações da interface.
 - Utilize exclusivamente ícones SVG vetoriais modernos do `lucide-react` (com `strokeWidth={1.75}` ou `2`) ou SVGs inline minimalistas e otimizados.
 
-## Versão Atual: v2.0.0
+## Versão Atual: v2.0.0 (Role — Release Oficial)
 
 PWA privado completo em produção com:
 - **Core v1.0:** Autenticação fechada via Admin API + código de convite, Rolês e Viagens, upload direto para Cloudflare R2 (WebP), Modo Câmera Descartável, reações SVG, Mural de Pérolas e Retrospectivas estilo Stories (Mensal/Trimestral/Semestral/Anual).
-- **Expansão v2.0:** Edição e exclusão de eventos e pérolas, Foto de Perfil e Figurinhas customizadas no R2, Desafios do Rolê, Mapa Interativo (Leaflet + OSM + Nominatim), card Lembrança do Dia, Cartinha de Perfil gamificada (OVR + Elenco), Minigames (`/games`), Enquetes "Bora?", Oscar do Grupo (`/awards`) e Web Push Notifications nativas (`public/sw.js` + VAPID).
+- **Expansão v2.0:** Rebrand oficial para **Role** (logo do Ticket, paleta rosa/coral e BottomNav simétrica), edição e exclusão de eventos e pérolas, Foto de Perfil e Figurinhas customizadas no R2, Sistema de Desafios com catálogo, trava 1x, pontuação (10/25/50 pts) e prova em mídia, Mapa Interativo (`/map` com Leaflet + OSM + Nominatim), card Lembrança do Dia, Cartinha de Perfil gamificada (OVR + Elenco), Minigames (`/games`), Enquetes "Bora?", Oscar do Grupo (`/awards`) e Web Push Notifications nativas (`public/sw.js` + VAPID).
+
+### Scripts SQL (`supabase/`)
+- `schema.sql` e `fix_v1.sql`: tabelas base, índices, trigger de perfis, `GRANT` e RLS.
+- `v2_migration.sql`: geolocalização (`lat`/`lng`) e 8 tabelas da v2 (`custom_stickers`, `challenges` com 20 seeds, `event_challenges`, `polls`, `poll_options`, `awards`, `award_votes`, `push_subscriptions`).
+- `v2_challenges_upgrade.sql`: colunas `archived`, `difficulty`, `points` e `proof_media_id` + backfill.
+- `v2_security_fix.sql`: RLS restrito por usuário (`auth.uid() = user_id`) em `push_subscriptions`.
