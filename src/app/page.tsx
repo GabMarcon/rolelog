@@ -108,7 +108,8 @@ export default async function HomePage() {
     `
       )
       .order("event_date", { ascending: false })
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .limit(30),
     supabase
       .from("polls")
       .select(

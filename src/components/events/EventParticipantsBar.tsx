@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Flag, Users } from "lucide-react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   getInitials,
   type EventParticipantItem,
@@ -82,6 +82,13 @@ export function EventParticipantsBar({
               )}
             >
               <Avatar className="size-6 border border-zinc-800">
+                {participant.profile?.avatar_url && (
+                  <AvatarImage
+                    src={participant.profile.avatar_url}
+                    alt={label}
+                    className="object-cover"
+                  />
+                )}
                 <AvatarFallback
                   className={cn(
                     "text-[10px] font-bold",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Calendar, Plane, Quote, Sparkles } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/server";
 import {
   formatShortDate,
@@ -77,6 +77,7 @@ export default async function QuotesPage() {
         authorProf?.name ||
         row.author_guest_name ||
         "Anônimo",
+      authorAvatarUrl: (authorProf?.avatar_url as string | null) ?? null,
       isGuest: !authorProf && Boolean(row.author_guest_name),
       event: linkedEvent
         ? {
@@ -163,6 +164,13 @@ export default async function QuotesPage() {
                 <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-3">
                   <div className="flex items-center gap-2">
                     <Avatar className="size-6 border border-zinc-800">
+                      {quote.authorAvatarUrl && (
+                        <AvatarImage
+                          src={quote.authorAvatarUrl}
+                          alt={quote.authorName}
+                          className="object-cover"
+                        />
+                      )}
                       <AvatarFallback className="bg-pink-500/15 text-[10px] font-bold text-pink-300">
                         {getInitials(quote.authorName)}
                       </AvatarFallback>

@@ -268,7 +268,10 @@ export function MediaGallery({
           currentUserId={currentUserId}
           currentUserProfile={currentUserProfile}
           initialStickers={stickers}
-          onClose={() => setActiveMedia(null)}
+          onClose={() => {
+            setActiveMedia(null);
+            router.refresh();
+          }}
         />
       )}
     </div>

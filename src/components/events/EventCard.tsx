@@ -8,7 +8,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   formatRevealTime,
@@ -165,6 +165,13 @@ export function EventCard({ event }: { event: EventCardData }) {
                     key={participant.id}
                     className="size-6 border-2 border-zinc-900 bg-zinc-800"
                   >
+                    {participant.profile?.avatar_url && (
+                      <AvatarImage
+                        src={participant.profile.avatar_url}
+                        alt={label}
+                        className="object-cover"
+                      />
+                    )}
                     <AvatarFallback className="bg-zinc-800 text-[10px] font-semibold text-zinc-200">
                       {getInitials(label)}
                     </AvatarFallback>

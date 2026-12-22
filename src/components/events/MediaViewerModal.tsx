@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -176,6 +176,13 @@ export function MediaViewerModal({
       <div className="mx-auto flex w-full max-w-md items-center justify-between border-b border-zinc-800 px-4 py-3">
         <div className="flex items-center gap-2.5">
           <Avatar className="size-8 border border-zinc-800">
+            {media.profile?.avatar_url && (
+              <AvatarImage
+                src={media.profile.avatar_url}
+                alt={uploaderName}
+                className="object-cover"
+              />
+            )}
             <AvatarFallback className="bg-zinc-800 text-xs font-semibold text-zinc-200">
               {getInitials(uploaderName)}
             </AvatarFallback>
