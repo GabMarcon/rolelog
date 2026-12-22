@@ -61,22 +61,26 @@ export function EventForm({
   profiles,
   currentUserId,
   initialData,
+  prefillTitle,
+  prefillLocation,
 }: {
   profiles: ProfileSummary[];
   currentUserId: string;
   initialData?: EventFormInitialData;
+  prefillTitle?: string;
+  prefillLocation?: string;
 }) {
   const isEditing = Boolean(initialData);
   const [eventType, setEventType] = useState<EventType>(
     initialData?.event_type ?? "role"
   );
-  const [title, setTitle] = useState(initialData?.title ?? "");
+  const [title, setTitle] = useState(initialData?.title ?? prefillTitle ?? "");
   const [eventDate, setEventDate] = useState(
     initialData?.event_date ?? getTodayDateString()
   );
   const [endDate, setEndDate] = useState(initialData?.end_date ?? "");
   const [locationName, setLocationName] = useState(
-    initialData?.location_name ?? ""
+    initialData?.location_name ?? prefillLocation ?? ""
   );
   const [lat, setLat] = useState<number | null>(initialData?.lat ?? null);
   const [lng, setLng] = useState<number | null>(initialData?.lng ?? null);

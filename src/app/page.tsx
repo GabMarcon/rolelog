@@ -5,6 +5,10 @@ import {
   OnThisDayCard,
   type OnThisDayMemory,
 } from "@/components/events/OnThisDayCard";
+import {
+  BoraSection,
+  type OpenPollData,
+} from "@/components/polls/BoraSection";
 import type { EventCardData, ProfileSummary } from "@/lib/events";
 
 function findOnThisDayMemory(events: EventCardData[]): OnThisDayMemory | null {
@@ -66,10 +70,11 @@ export default async function HomePage() {
     redirect("/login");
   }
 
-  const { data: rawEvents } = await supabase
-    .from("events")
-    .select(
-      `
+  const [{ data: rawEvents }, { data: rawPolls }] = await Promise.all([
+    supabase
+      .from("events")
+      .select(
+        `
       id,
       event_type,
       title,
@@ -101,9 +106,37 @@ export default async function HomePage() {
         type
       )
     `
-    )
-    .order("event_date", { ascending: false })
-    .order("created_at", { ascending: false });
+      )
+      .order("event_date", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("polls")
+      .select(
+        `
+        id,
+        title,
+        poll_options (
+          id,
+          label,
+          votes
+        )
+      `
+      )
+      .eq("status", "open")
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const openPolls: OpenPollData[] = (rawPolls ?? []).map((p) => ({
+    id: p.id,
+    title: p.title,
+    options: (Array.isArray(p.poll_options) ? p.poll_options : []).map(
+      (opt) => ({
+        id: opt.id,
+        label: opt.label,
+        votes: Array.isArray(opt.votes) ? (opt.votes as string[]) : [],
+      })
+    ),
+  }));
 
   const events: EventCardData[] = (rawEvents ?? []).map((row) => {
     const participantsRaw = Array.isArray(row.event_participants)
@@ -147,6 +180,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-4">
+      <BoraSection openPolls={openPolls} currentUserId={user.id} />
       {memory && <OnThisDayCard memory={memory} />}
       <EventFeed events={events} />
     </div>

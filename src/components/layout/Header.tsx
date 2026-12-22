@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gamepad2, Map, User } from "lucide-react";
+import { Gamepad2, Map, Trophy, User } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export function Header() {
@@ -26,6 +26,14 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/awards"
+            aria-label="Oscar do Grupo"
+            className="flex size-8 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-amber-500/50 hover:text-amber-300"
+          >
+            <Trophy className="size-4" strokeWidth={1.75} />
+          </Link>
+
           <Link
             href="/games"
             aria-label="Minigames"
