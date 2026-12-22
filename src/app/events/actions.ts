@@ -53,28 +53,53 @@ export async function createEventAction(
   }
 
   const title = payload.title.trim();
+  const eventDate = payload.event_date.trim();
+  const sanitizedEndDate =
+    payload.event_type === "trip"
+      ? payload.end_date?.trim() || null
+      : null;
+
   if (!title) {
     return { error: "Informe um título para o rolê ou viagem." };
   }
 
-  if (!payload.event_date) {
+  if (!eventDate) {
     return { error: "Selecione a data." };
   }
 
-  if (
-    payload.event_type === "trip" &&
-    payload.end_date &&
-    payload.end_date < payload.event_date
-  ) {
+  if (sanitizedEndDate && sanitizedEndDate < eventDate) {
     return { error: "A data de volta não pode ser anterior à data de ida." };
   }
 
+  // Garante que o perfil do usuário exista antes de referenciar created_by
+  const fallbackName =
+    (user.user_metadata?.name as string | undefined)?.trim() ||
+    user.email?.split("@")[0] ||
+    "Membro";
+  const fallbackNickname =
+    (user.user_metadata?.nickname as string | undefined)?.trim() ||
+    fallbackName;
+
+  const { error: ensureProfileError } = await supabase
+    .from("profiles")
+    .upsert(
+      {
+        id: user.id,
+        name: fallbackName,
+        nickname: fallbackNickname,
+      },
+      { onConflict: "id", ignoreDuplicates: true }
+    );
+
+  if (ensureProfileError) {
+    console.error(
+      "[createEventAction] erro ao garantir profile:",
+      ensureProfileError
+    );
+  }
+
   const revealAt = payload.disposable_camera
-    ? computeNextDayNoonBrt(
-        payload.event_type === "trip" && payload.end_date
-          ? payload.end_date
-          : payload.event_date
-      )
+    ? computeNextDayNoonBrt(sanitizedEndDate ?? eventDate)
     : null;
 
   const { data: event, error: eventError } = await supabase
@@ -82,13 +107,12 @@ export async function createEventAction(
     .insert({
       event_type: payload.event_type,
       title,
-      description: payload.description.trim() || null,
-      event_date: payload.event_date,
-      end_date:
-        payload.event_type === "trip" ? payload.end_date || null : null,
-      location_name: payload.location_name.trim() || null,
-      vibe_tags: payload.vibe_tags,
-      soundtrack_url: payload.soundtrack_url.trim() || null,
+      description: payload.description?.trim() || null,
+      event_date: eventDate,
+      end_date: sanitizedEndDate,
+      location_name: payload.location_name?.trim() || null,
+      vibe_tags: Array.isArray(payload.vibe_tags) ? payload.vibe_tags : [],
+      soundtrack_url: payload.soundtrack_url?.trim() || null,
       reveal_at: revealAt,
       created_by: user.id,
     })
@@ -96,10 +120,15 @@ export async function createEventAction(
     .single();
 
   if (eventError || !event) {
-    return { error: "Não foi possível criar o registro. Tente novamente." };
+    console.error("[createEventAction] erro ao inserir evento:", eventError);
+    return {
+      error: `Erro ao criar registro: ${eventError?.message ?? "tente novamente."}`,
+    };
   }
 
-  const uniqueMemberIds = Array.from(new Set(payload.participant_ids));
+  const uniqueMemberIds = Array.from(
+    new Set(payload.participant_ids.map((id) => id.trim()).filter(Boolean))
+  );
   const uniqueGuests = Array.from(
     new Set(payload.guest_names.map((g) => g.trim()).filter(Boolean))
   );
@@ -125,10 +154,23 @@ export async function createEventAction(
   ];
 
   if (participantRows.length > 0) {
-    await supabase.from("event_participants").insert(participantRows);
+    const { error: participantsError } = await supabase
+      .from("event_participants")
+      .insert(participantRows);
+
+    if (participantsError) {
+      console.error(
+        "[createEventAction] erro ao inserir participantes:",
+        participantsError
+      );
+      return {
+        error: `Evento criado, mas houve erro ao salvar participantes: ${participantsError.message}`,
+      };
+    }
   }
 
   revalidatePath("/");
+  revalidatePath("/wrapped");
   redirect(`/events/${event.id}`);
 }
 
@@ -155,11 +197,13 @@ export async function toggleParticipantStatusAction(
     .eq("id", participantId);
 
   if (error) {
-    return { error: "Erro ao atualizar presença." };
+    console.error("[toggleParticipantStatusAction] erro:", error);
+    return { error: `Erro ao atualizar presença: ${error.message}` };
   }
 
   revalidatePath(`/events/${eventId}`);
   revalidatePath("/");
+  revalidatePath("/wrapped");
   return { status: nextStatus };
 }
 
@@ -189,11 +233,13 @@ export async function saveEventMediaAction(
   );
 
   if (error) {
-    return { error: "Erro ao salvar mídias no banco." };
+    console.error("[saveEventMediaAction] erro:", error);
+    return { error: `Erro ao salvar mídias: ${error.message}` };
   }
 
   revalidatePath(`/events/${eventId}`);
   revalidatePath("/");
+  revalidatePath("/wrapped");
   return {};
 }
 
@@ -211,7 +257,7 @@ export async function toggleReactionAction(
     return { error: "Não autenticado." };
   }
 
-  const { data: existing } = await supabase
+  const { data: existing, error: fetchError } = await supabase
     .from("interactions")
     .select("id")
     .eq("media_id", mediaId)
@@ -220,14 +266,23 @@ export async function toggleReactionAction(
     .eq("content", reactionKey)
     .maybeSingle();
 
+  if (fetchError) {
+    console.error("[toggleReactionAction] erro ao consultar reação:", fetchError);
+    return { error: `Erro ao reagir: ${fetchError.message}` };
+  }
+
   if (existing) {
     const { error } = await supabase
       .from("interactions")
       .delete()
       .eq("id", existing.id);
 
-    if (error) return { error: "Erro ao remover reação." };
+    if (error) {
+      console.error("[toggleReactionAction] erro ao remover reação:", error);
+      return { error: `Erro ao remover reação: ${error.message}` };
+    }
     revalidatePath(`/events/${eventId}`);
+    revalidatePath("/wrapped");
     return { added: false };
   }
 
@@ -238,8 +293,12 @@ export async function toggleReactionAction(
     content: reactionKey,
   });
 
-  if (error) return { error: "Erro ao reagir." };
+  if (error) {
+    console.error("[toggleReactionAction] erro ao inserir reação:", error);
+    return { error: `Erro ao reagir: ${error.message}` };
+  }
   revalidatePath(`/events/${eventId}`);
+  revalidatePath("/wrapped");
   return { added: true };
 }
 
@@ -282,9 +341,13 @@ export async function addCommentAction(
     .single();
 
   if (error || !data) {
-    return { error: "Erro ao enviar comentário." };
+    console.error("[addCommentAction] erro:", error);
+    return {
+      error: `Erro ao enviar comentário: ${error?.message ?? "tente novamente."}`,
+    };
   }
 
   revalidatePath(`/events/${eventId}`);
+  revalidatePath("/wrapped");
   return { comment: data };
 }

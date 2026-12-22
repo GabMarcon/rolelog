@@ -1,8 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export function Header() {
+  const pathname = usePathname();
+
+  if (pathname === "/login") {
+    return null;
+  }
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 w-full max-w-md items-center justify-between px-4">
@@ -23,7 +32,7 @@ export function Header() {
         >
           <Avatar className="size-8 border border-zinc-800 bg-zinc-900">
             <AvatarFallback className="bg-zinc-900 text-zinc-300">
-              <User className="size-4" />
+              <User className="size-4" strokeWidth={1.75} />
             </AvatarFallback>
           </Avatar>
         </Link>

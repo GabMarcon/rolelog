@@ -24,25 +24,45 @@ export async function createQuoteAction(payload: {
     return { error: "Escreva a frase da pérola." };
   }
 
-  const authorId = payload.authorId || null;
+  const authorId = payload.authorId?.trim() || null;
   const authorGuestName = authorId
     ? null
     : payload.authorGuestName?.trim() || null;
+  const eventId = payload.eventId?.trim() || null;
 
   if (!authorId && !authorGuestName) {
     return { error: "Selecione um membro ou informe o nome do convidado." };
   }
 
+  // Garante que o perfil do usuário exista antes de referenciar submitted_by
+  const fallbackName =
+    (user.user_metadata?.name as string | undefined)?.trim() ||
+    user.email?.split("@")[0] ||
+    "Membro";
+  const fallbackNickname =
+    (user.user_metadata?.nickname as string | undefined)?.trim() ||
+    fallbackName;
+
+  await supabase.from("profiles").upsert(
+    {
+      id: user.id,
+      name: fallbackName,
+      nickname: fallbackNickname,
+    },
+    { onConflict: "id", ignoreDuplicates: true }
+  );
+
   const { error } = await supabase.from("quotes").insert({
     content,
     author_id: authorId,
     author_guest_name: authorGuestName,
-    event_id: payload.eventId || null,
+    event_id: eventId,
     submitted_by: user.id,
   });
 
   if (error) {
-    return { error: "Não foi possível salvar a pérola." };
+    console.error("[createQuoteAction] erro ao salvar pérola:", error);
+    return { error: `Não foi possível salvar a pérola: ${error.message}` };
   }
 
   revalidatePath("/quotes");
