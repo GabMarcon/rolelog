@@ -17,12 +17,15 @@ export function Header() {
       <div className="mx-auto flex h-14 w-full max-w-md items-center justify-between px-4">
         <Link
           href="/"
-          className="flex items-center gap-2 text-lg font-bold tracking-tight text-zinc-50"
+          aria-label="Role — Início"
+          className="flex items-center"
         >
-          <span className="flex size-7 items-center justify-center rounded-xl bg-violet-500/15 text-xs font-extrabold text-violet-400 ring-1 ring-violet-500/30">
-            R
-          </span>
-          <span>Role</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/icons/role_horizontal.png"
+            alt="Role"
+            className="h-7 w-auto rounded-md object-contain mix-blend-lighten"
+          />
         </Link>
 
         <div className="flex items-center gap-2">

@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   title: "Role",
   description:
     "PWA privado para registrar rolês, fotos, vídeos curtos, pérolas e retrospectivas do grupo.",
+  icons: {
+    icon: "/icons/icon-192x192.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
