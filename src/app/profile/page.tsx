@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Calendar, Mail } from "lucide-react";
+import { Calendar, Mail, Zap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -22,11 +22,27 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("name, nickname, avatar_url, created_at")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, { data: myChallenges }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("name, nickname, avatar_url, created_at")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("event_challenges")
+      .select("status")
+      .eq("user_id", user.id),
+  ]);
+
+  const completedCount = (myChallenges ?? []).filter(
+    (c) => c.status === "completed"
+  ).length;
+  const failedCount = (myChallenges ?? []).filter(
+    (c) => c.status === "failed"
+  ).length;
+  const resolvedTotal = completedCount + failedCount;
+  const successRate =
+    resolvedTotal > 0 ? Math.round((completedCount / resolvedTotal) * 100) : 0;
 
   const name =
     profile?.name ??
@@ -82,6 +98,29 @@ export default async function ProfilePage() {
               <span>No grupo desde {memberSince}</span>
             </div>
           )}
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-2xl border-zinc-800 bg-zinc-900/80">
+        <CardContent className="flex items-center justify-between gap-4 p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+              <Zap className="size-5" strokeWidth={1.75} />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-zinc-400">
+                Desafios Cumpridos
+              </p>
+              <p className="text-xl font-bold text-zinc-50">{completedCount}</p>
+            </div>
+          </div>
+
+          <div className="text-right">
+            <p className="text-xs font-medium text-zinc-400">Taxa de sucesso</p>
+            <p className="text-lg font-bold text-emerald-400">
+              {resolvedTotal > 0 ? `${successRate}%` : "—"}
+            </p>
+          </div>
         </CardContent>
       </Card>
 

@@ -22,6 +22,10 @@ import {
 } from "@/lib/events";
 import { EventParticipantsBar } from "@/components/events/EventParticipantsBar";
 import { EventHeaderActions } from "@/components/events/EventHeaderActions";
+import {
+  EventChallenges,
+  type EventChallengeItem,
+} from "@/components/events/EventChallenges";
 import { MediaGallery } from "@/components/events/MediaGallery";
 import type { CustomStickerItem } from "@/app/stickers/actions";
 import { cn } from "@/lib/utils";
@@ -42,8 +46,12 @@ export default async function EventDetailPage({
     redirect("/login");
   }
 
-  const [{ data: event }, { data: currentProfile }, { data: stickersRaw }] =
-    await Promise.all([
+  const [
+    { data: event },
+    { data: currentProfile },
+    { data: stickersRaw },
+    { data: eventChallengesRaw },
+  ] = await Promise.all([
     supabase
       .from("events")
       .select(
@@ -115,6 +123,28 @@ export default async function EventDetailPage({
       .from("custom_stickers")
       .select("id, name, url")
       .order("created_at", { ascending: false }),
+    supabase
+      .from("event_challenges")
+      .select(
+        `
+        id,
+        user_id,
+        title,
+        status,
+        created_at,
+        profiles:user_id (
+          id,
+          name,
+          nickname,
+          avatar_url
+        ),
+        challenge:challenge_id (
+          difficulty
+        )
+      `
+      )
+      .eq("event_id", id)
+      .order("created_at", { ascending: false }),
   ]);
 
   if (!event) {
@@ -180,6 +210,25 @@ export default async function EventDetailPage({
     nickname: (user.user_metadata?.nickname as string) ?? "Membro",
     avatar_url: null,
   };
+
+  const eventChallenges: EventChallengeItem[] = (eventChallengesRaw ?? []).map(
+    (row) => {
+      const prof = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+      const ch = Array.isArray(row.challenge)
+        ? row.challenge[0]
+        : row.challenge;
+      return {
+        id: row.id,
+        user_id: row.user_id,
+        title: row.title,
+        status: row.status as EventChallengeItem["status"],
+        difficulty:
+          ((ch?.difficulty as EventChallengeItem["difficulty"]) ?? "medium"),
+        created_at: row.created_at,
+        profile: (prof ?? null) as ProfileSummary | null,
+      };
+    }
+  );
 
   return (
     <div className="space-y-4">
@@ -277,6 +326,13 @@ export default async function EventDetailPage({
       <EventParticipantsBar
         eventId={event.id}
         initialParticipants={participants}
+      />
+
+      {/* Desafios do Rolê */}
+      <EventChallenges
+        eventId={event.id}
+        currentUserId={user.id}
+        challenges={eventChallenges}
       />
 
       {/* Galeria + Upload + Modal */}
