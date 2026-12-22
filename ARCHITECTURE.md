@@ -47,14 +47,8 @@ src/
 - Nunca utilize emojis Unicode em botões, títulos, badges, toasts, estados vazios ou reações da interface.
 - Utilize exclusivamente ícones SVG vetoriais modernos do `lucide-react` (com `strokeWidth={1.75}` ou `2`) ou SVGs inline minimalistas e otimizados.
 
-## Versão Atual: v1.0.0
+## Versão Atual: v2.0.0
 
-Lançamento inicial completo em produção (PWA mobile-first com autenticação fechada, Rolês e Viagens, upload direto para Cloudflare R2, Modo Câmera Descartável, reações SVG, Mural de Pérolas e Retrospectivas estilo Stories).
-
-## Roadmap v2.0
-
-- **Mapa de Rolês:** visualização geográfica dos locais e destinos visitados pelo grupo.
-- **Figurinhas Customizadas:** pack de stickers internos do grupo para usar em mídias e comentários.
-- **Avatar no R2:** upload e recorte de foto de perfil armazenada no Cloudflare R2.
-- **Push Notifications:** notificações PWA para novos rolês, revelação da Câmera Descartável e pérolas.
-- **Oscar / Minigames:** votações anuais de categorias do grupo e minigames interativos baseados no histórico.
+PWA privado completo em produção com:
+- **Core v1.0:** Autenticação fechada via Admin API + código de convite, Rolês e Viagens, upload direto para Cloudflare R2 (WebP), Modo Câmera Descartável, reações SVG, Mural de Pérolas e Retrospectivas estilo Stories (Mensal/Trimestral/Semestral/Anual).
+- **Expansão v2.0:** Edição e exclusão de eventos e pérolas, Foto de Perfil e Figurinhas customizadas no R2, Desafios do Rolê, Mapa Interativo (Leaflet + OSM + Nominatim), card Lembrança do Dia, Cartinha de Perfil gamificada (OVR + Elenco), Minigames (`/games`), Enquetes "Bora?", Oscar do Grupo (`/awards`) e Web Push Notifications nativas (`public/sw.js` + VAPID).
