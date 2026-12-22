@@ -9,6 +9,7 @@ import {
   type ProfileSummary,
 } from "@/lib/events";
 import { NewQuoteDialog } from "@/components/quotes/NewQuoteDialog";
+import { EditQuoteDialog } from "@/components/quotes/EditQuoteDialog";
 
 export default async function QuotesPage() {
   const supabase = await createClient();
@@ -30,6 +31,8 @@ export default async function QuotesPage() {
           content,
           author_id,
           author_guest_name,
+          event_id,
+          submitted_by,
           created_at,
           author:author_id (
             id,
@@ -64,6 +67,10 @@ export default async function QuotesPage() {
     return {
       id: row.id,
       content: row.content,
+      author_id: row.author_id as string | null,
+      author_guest_name: row.author_guest_name as string | null,
+      event_id: row.event_id as string | null,
+      submitted_by: row.submitted_by as string,
       created_at: row.created_at,
       authorName:
         authorProf?.nickname ||
@@ -128,9 +135,30 @@ export default async function QuotesPage() {
                   strokeWidth={1.25}
                 />
 
-                <blockquote className="relative z-10 text-base leading-relaxed font-semibold tracking-tight text-zinc-50">
-                  &ldquo;{quote.content}&rdquo;
-                </blockquote>
+                <div className="relative z-10 flex items-start justify-between gap-3">
+                  <blockquote className="text-base leading-relaxed font-semibold tracking-tight text-zinc-50">
+                    &ldquo;{quote.content}&rdquo;
+                  </blockquote>
+
+                  {quote.submitted_by === user.id && (
+                    <EditQuoteDialog
+                      quote={{
+                        id: quote.id,
+                        content: quote.content,
+                        author_id: quote.author_id,
+                        author_guest_name: quote.author_guest_name,
+                        event_id: quote.event_id,
+                      }}
+                      profiles={(profilesRaw ?? []) as ProfileSummary[]}
+                      events={(eventsRaw ?? []).map((e) => ({
+                        id: e.id,
+                        title: e.title,
+                        event_type: e.event_type as "role" | "trip",
+                        event_date: e.event_date,
+                      }))}
+                    />
+                  )}
+                </div>
 
                 <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-3">
                   <div className="flex items-center gap-2">

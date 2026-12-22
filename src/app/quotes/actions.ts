@@ -69,3 +69,108 @@ export async function createQuoteAction(payload: {
   revalidatePath("/wrapped");
   return {};
 }
+
+export async function updateQuoteAction(
+  quoteId: string,
+  payload: {
+    content: string;
+    authorId: string | null;
+    authorGuestName: string | null;
+    eventId: string | null;
+  }
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Não autenticado." };
+  }
+
+  const content = payload.content.trim();
+  if (!content) {
+    return { error: "Escreva a frase da pérola." };
+  }
+
+  const authorId = payload.authorId?.trim() || null;
+  const authorGuestName = authorId
+    ? null
+    : payload.authorGuestName?.trim() || null;
+  const eventId = payload.eventId?.trim() || null;
+
+  if (!authorId && !authorGuestName) {
+    return { error: "Selecione um membro ou informe o nome do convidado." };
+  }
+
+  const { data: existing } = await supabase
+    .from("quotes")
+    .select("submitted_by")
+    .eq("id", quoteId)
+    .maybeSingle();
+
+  if (!existing) {
+    return { error: "Pérola não encontrada." };
+  }
+
+  if (existing.submitted_by !== user.id) {
+    return { error: "Apenas quem registrou esta pérola pode editá-la." };
+  }
+
+  const { error } = await supabase
+    .from("quotes")
+    .update({
+      content,
+      author_id: authorId,
+      author_guest_name: authorGuestName,
+      event_id: eventId,
+    })
+    .eq("id", quoteId);
+
+  if (error) {
+    console.error("[updateQuoteAction] erro ao atualizar pérola:", error);
+    return { error: `Erro ao atualizar pérola: ${error.message}` };
+  }
+
+  revalidatePath("/quotes");
+  revalidatePath("/wrapped");
+  return {};
+}
+
+export async function deleteQuoteAction(
+  quoteId: string
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Não autenticado." };
+  }
+
+  const { data: existing } = await supabase
+    .from("quotes")
+    .select("submitted_by")
+    .eq("id", quoteId)
+    .maybeSingle();
+
+  if (!existing) {
+    return { error: "Pérola não encontrada." };
+  }
+
+  if (existing.submitted_by !== user.id) {
+    return { error: "Apenas quem registrou esta pérola pode excluí-la." };
+  }
+
+  const { error } = await supabase.from("quotes").delete().eq("id", quoteId);
+
+  if (error) {
+    console.error("[deleteQuoteAction] erro ao excluir pérola:", error);
+    return { error: `Erro ao excluir pérola: ${error.message}` };
+  }
+
+  revalidatePath("/quotes");
+  revalidatePath("/wrapped");
+  return {};
+}

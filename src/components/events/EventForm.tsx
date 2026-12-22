@@ -28,7 +28,22 @@ import {
   type ProfileSummary,
 } from "@/lib/events";
 import { cn } from "@/lib/utils";
-import { createEventAction } from "@/app/events/actions";
+import { createEventAction, updateEventAction } from "@/app/events/actions";
+
+export type EventFormInitialData = {
+  id: string;
+  event_type: EventType;
+  title: string;
+  description: string | null;
+  event_date: string;
+  end_date: string | null;
+  location_name: string | null;
+  vibe_tags: string[];
+  soundtrack_url: string | null;
+  reveal_at: string | null;
+  participant_ids: string[];
+  guest_names: string[];
+};
 
 function getTodayDateString() {
   return new Intl.DateTimeFormat("en-CA", {
@@ -42,24 +57,43 @@ function getTodayDateString() {
 export function EventForm({
   profiles,
   currentUserId,
+  initialData,
 }: {
   profiles: ProfileSummary[];
   currentUserId: string;
+  initialData?: EventFormInitialData;
 }) {
-  const [eventType, setEventType] = useState<EventType>("role");
-  const [title, setTitle] = useState("");
-  const [eventDate, setEventDate] = useState(getTodayDateString);
-  const [endDate, setEndDate] = useState("");
-  const [locationName, setLocationName] = useState("");
-  const [description, setDescription] = useState("");
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [soundtrackUrl, setSoundtrackUrl] = useState("");
-  const [selectedParticipants, setSelectedParticipants] = useState<string[]>([
-    currentUserId,
-  ]);
+  const isEditing = Boolean(initialData);
+  const [eventType, setEventType] = useState<EventType>(
+    initialData?.event_type ?? "role"
+  );
+  const [title, setTitle] = useState(initialData?.title ?? "");
+  const [eventDate, setEventDate] = useState(
+    initialData?.event_date ?? getTodayDateString()
+  );
+  const [endDate, setEndDate] = useState(initialData?.end_date ?? "");
+  const [locationName, setLocationName] = useState(
+    initialData?.location_name ?? ""
+  );
+  const [description, setDescription] = useState(
+    initialData?.description ?? ""
+  );
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    initialData?.vibe_tags ?? []
+  );
+  const [soundtrackUrl, setSoundtrackUrl] = useState(
+    initialData?.soundtrack_url ?? ""
+  );
+  const [selectedParticipants, setSelectedParticipants] = useState<string[]>(
+    initialData ? initialData.participant_ids : [currentUserId]
+  );
   const [guestInput, setGuestInput] = useState("");
-  const [guests, setGuests] = useState<string[]>([]);
-  const [disposableCamera, setDisposableCamera] = useState(false);
+  const [guests, setGuests] = useState<string[]>(
+    initialData?.guest_names ?? []
+  );
+  const [disposableCamera, setDisposableCamera] = useState(
+    Boolean(initialData?.reveal_at)
+  );
   const [isPending, startTransition] = useTransition();
 
   const toggleTag = (tag: string) => {
@@ -100,7 +134,7 @@ export function EventForm({
     }
 
     startTransition(async () => {
-      const result = await createEventAction({
+      const payload = {
         event_type: eventType,
         title,
         description,
@@ -112,7 +146,11 @@ export function EventForm({
         disposable_camera: disposableCamera,
         participant_ids: selectedParticipants,
         guest_names: guests,
-      });
+      };
+
+      const result = initialData
+        ? await updateEventAction(initialData.id, payload)
+        : await createEventAction(payload);
 
       if (result?.error) {
         toast.error(result.error);
@@ -452,6 +490,11 @@ export function EventForm({
           <>
             <Loader2 className="mr-2 size-4 animate-spin" />
             Salvando...
+          </>
+        ) : isEditing ? (
+          <>
+            <Check className="mr-2 size-4" strokeWidth={2} />
+            Salvar alterações
           </>
         ) : eventType === "trip" ? (
           <>

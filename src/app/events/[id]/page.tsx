@@ -21,6 +21,7 @@ import {
   type ProfileSummary,
 } from "@/lib/events";
 import { EventParticipantsBar } from "@/components/events/EventParticipantsBar";
+import { EventHeaderActions } from "@/components/events/EventHeaderActions";
 import { MediaGallery } from "@/components/events/MediaGallery";
 import { cn } from "@/lib/utils";
 
@@ -176,13 +177,21 @@ export default async function EventDetailPage({
 
   return (
     <div className="space-y-4">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100"
-      >
-        <ArrowLeft className="size-3.5" strokeWidth={2} />
-        Voltar ao feed
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100"
+        >
+          <ArrowLeft className="size-3.5" strokeWidth={2} />
+          Voltar ao feed
+        </Link>
+
+        <EventHeaderActions
+          eventId={event.id}
+          eventTitle={event.title}
+          isCreator={event.created_by === user.id}
+        />
+      </div>
 
       {/* Cabeçalho do evento */}
       <section

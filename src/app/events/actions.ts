@@ -174,6 +174,175 @@ export async function createEventAction(
   redirect(`/events/${event.id}`);
 }
 
+export async function updateEventAction(
+  eventId: string,
+  payload: CreateEventPayload
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const title = payload.title.trim();
+  const eventDate = payload.event_date.trim();
+  const sanitizedEndDate =
+    payload.event_type === "trip"
+      ? payload.end_date?.trim() || null
+      : null;
+
+  if (!title) {
+    return { error: "Informe um título para o rolê ou viagem." };
+  }
+
+  if (!eventDate) {
+    return { error: "Selecione a data." };
+  }
+
+  if (sanitizedEndDate && sanitizedEndDate < eventDate) {
+    return { error: "A data de volta não pode ser anterior à data de ida." };
+  }
+
+  const revealAt = payload.disposable_camera
+    ? computeNextDayNoonBrt(sanitizedEndDate ?? eventDate)
+    : null;
+
+  const { error: updateError } = await supabase
+    .from("events")
+    .update({
+      event_type: payload.event_type,
+      title,
+      description: payload.description?.trim() || null,
+      event_date: eventDate,
+      end_date: sanitizedEndDate,
+      location_name: payload.location_name?.trim() || null,
+      vibe_tags: Array.isArray(payload.vibe_tags) ? payload.vibe_tags : [],
+      soundtrack_url: payload.soundtrack_url?.trim() || null,
+      reveal_at: revealAt,
+    })
+    .eq("id", eventId);
+
+  if (updateError) {
+    console.error("[updateEventAction] erro ao atualizar evento:", updateError);
+    return { error: `Erro ao atualizar registro: ${updateError.message}` };
+  }
+
+  // Sincroniza participantes preservando status de quem já estava
+  const { data: existingParticipants } = await supabase
+    .from("event_participants")
+    .select("id, user_id, guest_name")
+    .eq("event_id", eventId);
+
+  const existing = existingParticipants ?? [];
+  const nextMemberSet = new Set(
+    payload.participant_ids.map((id) => id.trim()).filter(Boolean)
+  );
+  const nextGuestSet = new Set(
+    payload.guest_names.map((g) => g.trim()).filter(Boolean)
+  );
+
+  const toDeleteIds = existing
+    .filter((p) => {
+      if (p.user_id) return !nextMemberSet.has(p.user_id);
+      if (p.guest_name) return !nextGuestSet.has(p.guest_name);
+      return true;
+    })
+    .map((p) => p.id);
+
+  if (toDeleteIds.length > 0) {
+    const { error: delErr } = await supabase
+      .from("event_participants")
+      .delete()
+      .in("id", toDeleteIds);
+    if (delErr) {
+      console.error("[updateEventAction] erro ao remover participantes:", delErr);
+    }
+  }
+
+  const existingMemberIds = new Set(
+    existing.map((p) => p.user_id).filter(Boolean)
+  );
+  const existingGuestNames = new Set(
+    existing.map((p) => p.guest_name).filter(Boolean)
+  );
+
+  const toInsert = [
+    ...Array.from(nextMemberSet)
+      .filter((uid) => !existingMemberIds.has(uid))
+      .map((uid) => ({
+        event_id: eventId,
+        user_id: uid,
+        guest_name: null,
+        status: "attended" as const,
+      })),
+    ...Array.from(nextGuestSet)
+      .filter((guest) => !existingGuestNames.has(guest))
+      .map((guest) => ({
+        event_id: eventId,
+        user_id: null,
+        guest_name: guest,
+        status: "attended" as const,
+      })),
+  ];
+
+  if (toInsert.length > 0) {
+    const { error: insErr } = await supabase
+      .from("event_participants")
+      .insert(toInsert);
+    if (insErr) {
+      console.error("[updateEventAction] erro ao inserir participantes:", insErr);
+      return { error: `Erro ao atualizar participantes: ${insErr.message}` };
+    }
+  }
+
+  revalidatePath("/");
+  revalidatePath(`/events/${eventId}`);
+  revalidatePath("/wrapped");
+  redirect(`/events/${eventId}`);
+}
+
+export async function deleteEventAction(
+  eventId: string
+): Promise<{ success?: boolean; error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Não autenticado." };
+  }
+
+  const { data: event } = await supabase
+    .from("events")
+    .select("created_by")
+    .eq("id", eventId)
+    .maybeSingle();
+
+  if (!event) {
+    return { error: "Registro não encontrado." };
+  }
+
+  if (event.created_by !== user.id) {
+    return { error: "Apenas quem criou este registro pode excluí-lo." };
+  }
+
+  const { error } = await supabase.from("events").delete().eq("id", eventId);
+
+  if (error) {
+    console.error("[deleteEventAction] erro ao excluir evento:", error);
+    return { error: `Erro ao excluir registro: ${error.message}` };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/quotes");
+  revalidatePath("/wrapped");
+  return { success: true };
+}
+
 export async function toggleParticipantStatusAction(
   participantId: string,
   eventId: string,
