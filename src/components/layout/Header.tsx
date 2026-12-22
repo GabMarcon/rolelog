@@ -20,9 +20,9 @@ export function Header() {
           className="flex items-center gap-2 text-lg font-bold tracking-tight text-zinc-50"
         >
           <span className="flex size-7 items-center justify-center rounded-xl bg-violet-500/15 text-xs font-extrabold text-violet-400 ring-1 ring-violet-500/30">
-            RL
+            R
           </span>
-          <span>RoleLog</span>
+          <span>Role</span>
         </Link>
 
         <div className="flex items-center gap-2">

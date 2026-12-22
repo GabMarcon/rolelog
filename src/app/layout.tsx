@@ -11,13 +11,13 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "RoleLog",
+  title: "Role",
   description:
     "PWA privado para registrar rolês, fotos, vídeos curtos, pérolas e retrospectivas do grupo.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "RoleLog",
+    title: "Role",
   },
 };
 

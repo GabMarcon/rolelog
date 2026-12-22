@@ -1,6 +1,6 @@
-# Arquitetura — RoleLog
+# Arquitetura — Role
 
-O **RoleLog** é um PWA privado voltado para um grupo fechado de amigos registrarem rolês, fotos, vídeos curtos, pérolas (frases marcantes) e gerarem retrospectivas periódicas (mensais, trimestrais, semestrais e anuais).
+O **Role** é um PWA privado voltado para um grupo fechado de amigos registrarem rolês, fotos, vídeos curtos, pérolas (frases marcantes) e gerarem retrospectivas periódicas (mensais, trimestrais, semestrais e anuais).
 
 ## Stack Obrigatória
 

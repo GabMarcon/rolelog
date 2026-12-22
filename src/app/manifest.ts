@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "RoleLog",
-    short_name: "RoleLog",
+    name: "Role",
+    short_name: "Role",
     description:
       "PWA privado para registrar rolês, fotos, vídeos curtos, pérolas e retrospectivas do grupo.",
     start_url: "/",

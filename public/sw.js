@@ -2,7 +2,7 @@ self.addEventListener("push", (event) => {
   if (!event.data) return;
 
   let payload = {
-    title: "RoleLog",
+    title: "Role",
     body: "Nova atividade no grupo.",
     url: "/",
   };

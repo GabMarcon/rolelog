@@ -49,7 +49,7 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
             <Compass className="size-8" strokeWidth={1.75} />
           </div>
           <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">
-            Retrospectiva RoleLog
+            Retrospectiva Role
           </p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-zinc-50">
             {stats.periodLabel}

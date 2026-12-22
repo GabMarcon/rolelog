@@ -9,7 +9,7 @@ export default function LoginPage() {
           <ShieldCheck className="size-6" strokeWidth={1.75} />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
-          RoleLog
+          Role
         </h1>
         <p className="text-sm text-zinc-400">
           Memórias, pérolas e retrospectivas do grupo.

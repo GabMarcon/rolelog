@@ -177,8 +177,8 @@ export async function createEventAction(
   void sendPushToGroup(user.id, {
     title:
       payload.event_type === "trip"
-        ? "Nova viagem no RoleLog"
-        : "Novo rolê no RoleLog",
+        ? "Nova viagem no Role"
+        : "Novo rolê no Role",
     body: `${fallbackNickname} criou: ${title}`,
     url: `/events/${event.id}`,
   });
