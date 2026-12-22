@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gamepad2, Map, Trophy, User } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Gamepad2, Map, Trophy } from "lucide-react";
 
 export function Header() {
   const pathname = usePathname();
@@ -24,7 +23,7 @@ export function Header() {
           <img
             src="/icons/role_horizontal.png"
             alt="Role"
-            className="h-7 w-auto rounded-md object-contain mix-blend-lighten"
+            className="h-8 w-auto object-contain mix-blend-lighten"
           />
         </Link>
 
@@ -40,7 +39,7 @@ export function Header() {
           <Link
             href="/games"
             aria-label="Minigames"
-            className="flex size-8 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-violet-500/50 hover:text-violet-300"
+            className="flex size-8 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-pink-500/50 hover:text-pink-300"
           >
             <Gamepad2 className="size-4" strokeWidth={1.75} />
           </Link>
@@ -48,21 +47,9 @@ export function Header() {
           <Link
             href="/map"
             aria-label="Mapa dos Rolês"
-            className="flex size-8 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-violet-500/50 hover:text-violet-300"
+            className="flex size-8 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-pink-500/50 hover:text-pink-300"
           >
             <Map className="size-4" strokeWidth={1.75} />
-          </Link>
-
-          <Link
-            href="/profile"
-            aria-label="Perfil"
-            className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
-          >
-            <Avatar className="size-8 border border-zinc-800 bg-zinc-900">
-              <AvatarFallback className="bg-zinc-900 text-zinc-300">
-                <User className="size-4" strokeWidth={1.75} />
-              </AvatarFallback>
-            </Avatar>
           </Link>
         </div>
       </div>

@@ -50,9 +50,9 @@ export function PlayerCard({
 }) {
   const tierGradient =
     stats.overall >= 80
-      ? "from-amber-500/25 via-zinc-900 to-violet-950/60 border-amber-400/40"
+      ? "from-amber-500/25 via-zinc-900 to-pink-950/60 border-amber-400/40"
       : stats.overall >= 60
-        ? "from-violet-500/25 via-zinc-900 to-indigo-950/60 border-violet-500/40"
+        ? "from-pink-500/25 via-zinc-900 to-indigo-950/60 border-pink-500/40"
         : "from-zinc-800/70 via-zinc-900 to-zinc-950 border-zinc-800";
 
   return (
@@ -86,7 +86,7 @@ export function PlayerCard({
               className="object-cover"
             />
           )}
-          <AvatarFallback className="bg-violet-500/20 text-sm font-bold text-violet-200">
+          <AvatarFallback className="bg-pink-500/20 text-sm font-bold text-pink-200">
             {getInitials(stats.nickname)}
           </AvatarFallback>
         </Avatar>
@@ -97,9 +97,11 @@ export function PlayerCard({
           </h3>
           <p className="truncate text-xs text-zinc-400">{stats.name}</p>
           <div className="mt-1.5 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/30 bg-violet-500/15 px-2 py-0.5 text-[10px] font-semibold text-violet-200">
+            <span className="inline-flex items-center gap-1 rounded-full border border-pink-500/30 bg-pink-500/15 px-2 py-0.5 text-[10px] font-semibold text-pink-200">
               <Zap className="size-3" strokeWidth={2} />
-              {stats.challengesCompleted} · {stats.challengePoints} pts
+              {stats.challengesCompleted}{" "}
+              {stats.challengesCompleted === 1 ? "desafio" : "desafios"} ·{" "}
+              {stats.challengePoints} pts
             </span>
             {stats.awards.length > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
@@ -117,7 +119,7 @@ export function PlayerCard({
           label="Presença"
           value={stats.attributes.presenca}
           icon={Sparkles}
-          barColor="bg-violet-500"
+          barColor="bg-pink-500"
         />
         <StatBar
           label="Paparazzi"

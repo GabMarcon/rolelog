@@ -75,7 +75,7 @@ export default async function ProfilePage() {
               </CardTitle>
               <Badge
                 variant="secondary"
-                className="rounded-lg bg-violet-500/15 text-violet-300"
+                className="rounded-lg bg-pink-500/15 text-pink-300"
               >
                 Membro
               </Badge>
@@ -106,13 +106,13 @@ export default async function ProfilePage() {
           <TabsList className="grid w-full grid-cols-2 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-1">
             <TabsTrigger
               value="mine"
-              className="rounded-xl text-xs font-semibold data-[state=active]:bg-violet-500 data-[state=active]:text-zinc-50"
+              className="rounded-xl text-xs font-semibold data-[state=active]:bg-pink-500 data-[state=active]:text-zinc-50"
             >
               Minha Cartinha
             </TabsTrigger>
             <TabsTrigger
               value="squad"
-              className="gap-1.5 rounded-xl text-xs font-semibold data-[state=active]:bg-violet-500 data-[state=active]:text-zinc-50"
+              className="gap-1.5 rounded-xl text-xs font-semibold data-[state=active]:bg-pink-500 data-[state=active]:text-zinc-50"
             >
               <Users className="size-3.5" strokeWidth={1.75} />
               Elenco ({allCards.length})
@@ -134,7 +134,7 @@ export default async function ProfilePage() {
       <Card className="rounded-2xl border-zinc-800 bg-zinc-900/80">
         <CardContent className="flex items-center justify-between gap-4 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
               <Zap className="size-5" strokeWidth={1.75} />
             </div>
             <div>
@@ -143,7 +143,7 @@ export default async function ProfilePage() {
               </p>
               <p className="text-xl font-bold text-zinc-50">
                 {completedCount}{" "}
-                <span className="text-sm font-semibold text-violet-400">
+                <span className="text-sm font-semibold text-pink-400">
                   ({challengePoints} pts)
                 </span>
               </p>

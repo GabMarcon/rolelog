@@ -111,7 +111,7 @@ export function AwardCard({
   return (
     <article className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
       <div className="flex items-center justify-between gap-2">
-        <Badge className="gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-violet-300 hover:bg-violet-500/15">
+        <Badge className="gap-1.5 rounded-full border border-pink-500/30 bg-pink-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-pink-300 hover:bg-pink-500/15">
           <Lock className="size-3" strokeWidth={2} />
           Votação · {award.period_label}
         </Badge>
@@ -140,7 +140,7 @@ export function AwardCard({
               className={cn(
                 "flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-xs font-medium transition-colors",
                 isSelected
-                  ? "border-violet-500 bg-violet-500/20 text-zinc-50"
+                  ? "border-pink-500 bg-pink-500/20 text-zinc-50"
                   : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-700"
               )}
             >
@@ -154,7 +154,7 @@ export function AwardCard({
                 )}
                 <AvatarFallback className="bg-zinc-800 text-[10px] font-bold text-zinc-200">
                   {isSelected ? (
-                    <Check className="size-3 text-violet-300" strokeWidth={2.5} />
+                    <Check className="size-3 text-pink-300" strokeWidth={2.5} />
                   ) : (
                     getInitials(label)
                   )}
@@ -212,10 +212,10 @@ export function NewAwardDialog() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-xl bg-violet-500 px-3 py-1.5 text-xs font-semibold text-zinc-50 hover:bg-violet-600"
+        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 px-3 py-1.5 text-xs font-semibold text-zinc-50 hover:from-pink-600 hover:to-rose-600"
       >
         <Plus className="size-3.5" strokeWidth={2} />
-        Nova categoria
+        Categoria
       </button>
 
       {open && (
@@ -294,7 +294,7 @@ export function NewAwardDialog() {
               <Button
                 type="submit"
                 disabled={isPending}
-                className="h-11 w-full rounded-xl bg-violet-500 text-sm font-semibold text-zinc-50 hover:bg-violet-600"
+                className="h-11 w-full rounded-xl bg-pink-500 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
               >
                 {isPending ? (
                   <>

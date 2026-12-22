@@ -133,7 +133,7 @@ export function LoginForm() {
               <Button
                 type="submit"
                 disabled={signInPending}
-                className="w-full rounded-xl bg-violet-500 text-zinc-50 hover:bg-violet-600"
+                className="w-full rounded-xl bg-pink-500 text-zinc-50 hover:bg-pink-600"
               >
                 {signInPending ? (
                   <>
@@ -234,7 +234,7 @@ export function LoginForm() {
                   className="flex items-center gap-1.5 text-xs font-medium text-zinc-300"
                 >
                   <KeyRound
-                    className="size-3.5 text-violet-400"
+                    className="size-3.5 text-pink-400"
                     strokeWidth={1.75}
                   />
                   Código do Grupo
@@ -265,7 +265,7 @@ export function LoginForm() {
               <Button
                 type="submit"
                 disabled={signUpPending}
-                className="w-full rounded-xl bg-violet-500 text-zinc-50 hover:bg-violet-600"
+                className="w-full rounded-xl bg-pink-500 text-zinc-50 hover:bg-pink-600"
               >
                 {signUpPending ? (
                   <>

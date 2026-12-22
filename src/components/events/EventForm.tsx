@@ -217,14 +217,14 @@ export function EventForm({
           className={cn(
             "flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all",
             eventType === "role"
-              ? "border-violet-500 bg-violet-500/15 text-zinc-50 ring-1 ring-violet-500/40"
+              ? "border-pink-500 bg-pink-500/15 text-zinc-50 ring-1 ring-pink-500/40"
               : "border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
           )}
         >
           <Sparkles
             className={cn(
               "size-5",
-              eventType === "role" ? "text-violet-400" : "text-zinc-500"
+              eventType === "role" ? "text-pink-400" : "text-zinc-500"
             )}
             strokeWidth={1.75}
           />
@@ -401,7 +401,7 @@ export function EventForm({
                   className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-zinc-300 transition-colors hover:bg-zinc-900 hover:text-zinc-50"
                 >
                   <MapPin
-                    className="mt-0.5 size-3.5 shrink-0 text-violet-400"
+                    className="mt-0.5 size-3.5 shrink-0 text-pink-400"
                     strokeWidth={1.75}
                   />
                   <span className="line-clamp-2">{item.display_name}</span>
@@ -463,7 +463,7 @@ export function EventForm({
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
                   active
-                    ? "border-violet-500 bg-violet-500/20 text-violet-200"
+                    ? "border-pink-500 bg-pink-500/20 text-pink-200"
                     : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                 )}
               >
@@ -498,7 +498,7 @@ export function EventForm({
                   className={cn(
                     "flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-xs font-medium transition-colors",
                     selected
-                      ? "border-violet-500 bg-violet-500/15 text-zinc-50"
+                      ? "border-pink-500 bg-pink-500/15 text-zinc-50"
                       : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
                   )}
                 >
@@ -507,7 +507,7 @@ export function EventForm({
                       className={cn(
                         "text-[10px] font-bold",
                         selected
-                          ? "bg-violet-500 text-zinc-50"
+                          ? "bg-pink-500 text-zinc-50"
                           : "bg-zinc-800 text-zinc-300"
                       )}
                     >
@@ -575,7 +575,7 @@ export function EventForm({
       <div className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
         <div className="space-y-1">
           <p className="flex items-center gap-2 text-sm font-medium text-zinc-100">
-            <Camera className="size-4 text-violet-400" strokeWidth={1.75} />
+            <Camera className="size-4 text-pink-400" strokeWidth={1.75} />
             Modo Câmera Descartável
           </p>
           <p className="flex items-center gap-1.5 text-xs text-zinc-400">
@@ -597,7 +597,7 @@ export function EventForm({
           "h-12 w-full rounded-2xl text-sm font-semibold text-zinc-50",
           eventType === "trip"
             ? "bg-sky-500 hover:bg-sky-600"
-            : "bg-violet-500 hover:bg-violet-600"
+            : "bg-pink-500 hover:bg-pink-600"
         )}
       >
         {isPending ? (

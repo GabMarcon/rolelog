@@ -367,7 +367,7 @@ export default async function EventDetailPage({
               Viagem
             </Badge>
           ) : (
-            <Badge className="gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-medium text-violet-300 hover:bg-violet-500/15">
+            <Badge className="gap-1.5 rounded-full border border-pink-500/30 bg-pink-500/15 px-2.5 py-0.5 text-[11px] font-medium text-pink-300 hover:bg-pink-500/15">
               <Sparkles className="size-3" strokeWidth={2} />
               Rolê
             </Badge>
@@ -416,7 +416,7 @@ export default async function EventDetailPage({
             href={event.soundtrack_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs font-medium text-violet-300 hover:border-violet-500/40"
+            className="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs font-medium text-pink-300 hover:border-pink-500/40"
           >
             <Music className="size-3.5" strokeWidth={1.75} />
             Ouvir trilha sonora

@@ -33,7 +33,7 @@ export type MapEventItem = {
 
 function createPinIcon(eventType: EventType) {
   const isTrip = eventType === "trip";
-  const bg = isTrip ? "#0ea5e9" : "#8b5cf6";
+  const bg = isTrip ? "#0ea5e9" : "#ec4899";
   const svg = isTrip
     ? `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fafafa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`
     : `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fafafa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>`;
@@ -100,7 +100,7 @@ export default function RoleMap({ events }: { events: MapEventItem[] }) {
                 className="size-16 shrink-0 rounded-xl border border-zinc-800 object-cover"
               />
             ) : (
-              <div className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-violet-400">
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-pink-400">
                 {selected.event_type === "trip" ? (
                   <Plane className="size-6 text-sky-400" strokeWidth={1.75} />
                 ) : (
@@ -141,7 +141,7 @@ export default function RoleMap({ events }: { events: MapEventItem[] }) {
 
                 <Link
                   href={`/events/${selected.id}`}
-                  className="inline-flex items-center gap-1 rounded-lg bg-violet-500 px-2.5 py-1 text-[11px] font-semibold text-zinc-50 hover:bg-violet-600"
+                  className="inline-flex items-center gap-1 rounded-lg bg-pink-500 px-2.5 py-1 text-[11px] font-semibold text-zinc-50 hover:bg-pink-600"
                 >
                   Abrir álbum
                   <ArrowRight className="size-3" strokeWidth={2} />

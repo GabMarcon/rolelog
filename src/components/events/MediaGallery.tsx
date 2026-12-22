@@ -187,7 +187,7 @@ export function MediaGallery({
           type="button"
           disabled={isUploading}
           onClick={() => fileInputRef.current?.click()}
-          className="h-11 w-full rounded-2xl bg-violet-500 text-sm font-semibold text-zinc-50 hover:bg-violet-600"
+          className="h-11 w-full rounded-2xl bg-pink-500 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
         >
           {isUploading ? (
             <>
@@ -205,7 +205,7 @@ export function MediaGallery({
         {isUploading && (
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
             <div
-              className="h-full rounded-full bg-violet-500 transition-all duration-150"
+              className="h-full rounded-full bg-pink-500 transition-all duration-150"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -214,14 +214,14 @@ export function MediaGallery({
 
       {/* Banner de câmera descartável (quando bloqueado) */}
       {isLocked && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-violet-500/35 bg-violet-500/10 p-4">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-pink-500/35 bg-pink-500/10 p-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-pink-500/20 text-pink-300">
               <Hourglass className="size-5" strokeWidth={1.75} />
             </div>
             <div>
               <p className="flex items-center gap-1.5 text-sm font-semibold text-zinc-100">
-                <Lock className="size-3.5 text-violet-400" strokeWidth={2} />
+                <Lock className="size-3.5 text-pink-400" strokeWidth={2} />
                 Modo Câmera Descartável
               </p>
               <p className="text-xs text-zinc-400">
@@ -229,7 +229,7 @@ export function MediaGallery({
               </p>
             </div>
           </div>
-          <span className="shrink-0 font-mono text-sm font-bold text-violet-300">
+          <span className="shrink-0 font-mono text-sm font-bold text-pink-300">
             {formatCountdown(remainingMs)}
           </span>
         </div>

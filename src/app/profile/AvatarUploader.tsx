@@ -72,7 +72,7 @@ export function AvatarUploader({
         disabled={isUploading}
         onClick={() => inputRef.current?.click()}
         aria-label="Alterar foto de perfil"
-        className="group relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+        className="group relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500"
       >
         <Avatar className="size-16 border border-zinc-800 bg-zinc-950">
           {previewUrl && (
@@ -82,14 +82,14 @@ export function AvatarUploader({
               className="object-cover"
             />
           )}
-          <AvatarFallback className="bg-violet-500/15 text-base font-bold text-violet-300">
+          <AvatarFallback className="bg-pink-500/15 text-base font-bold text-pink-300">
             {getInitials(displayName) || (
               <User className="size-5" strokeWidth={1.75} />
             )}
           </AvatarFallback>
         </Avatar>
 
-        <span className="absolute right-0 bottom-0 flex size-6 items-center justify-center rounded-full border border-zinc-900 bg-violet-500 text-zinc-50 shadow-md transition-transform group-hover:scale-105">
+        <span className="absolute right-0 bottom-0 flex size-6 items-center justify-center rounded-full border border-zinc-900 bg-pink-500 text-zinc-50 shadow-md transition-transform group-hover:scale-105">
           {isUploading ? (
             <Loader2 className="size-3.5 animate-spin" />
           ) : (

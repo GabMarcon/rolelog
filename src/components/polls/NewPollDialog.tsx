@@ -50,7 +50,7 @@ export function NewPollDialog() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/35 bg-violet-500/15 px-3 py-1.5 text-xs font-semibold text-violet-200 transition-colors hover:bg-violet-500/25"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-pink-500/35 bg-pink-500/15 px-3 py-1.5 text-xs font-semibold text-pink-200 transition-colors hover:bg-pink-500/25"
       >
         <CalendarPlus className="size-3.5" strokeWidth={2} />
         Bora?
@@ -66,7 +66,7 @@ export function NewPollDialog() {
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-base font-semibold text-zinc-50">
                 <CalendarPlus
-                  className="size-4 text-violet-400"
+                  className="size-4 text-pink-400"
                   strokeWidth={1.75}
                 />
                 Lançar enquete &ldquo;Bora?&rdquo;
@@ -108,7 +108,7 @@ export function NewPollDialog() {
                     <button
                       type="button"
                       onClick={addOption}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-violet-400 hover:text-violet-300"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-pink-400 hover:text-pink-300"
                     >
                       <Plus className="size-3" strokeWidth={2} />
                       Adicionar opção
@@ -142,7 +142,7 @@ export function NewPollDialog() {
               <Button
                 type="submit"
                 disabled={isPending}
-                className="h-11 w-full rounded-xl bg-violet-500 text-sm font-semibold text-zinc-50 hover:bg-violet-600"
+                className="h-11 w-full rounded-xl bg-pink-500 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
               >
                 {isPending ? (
                   <>

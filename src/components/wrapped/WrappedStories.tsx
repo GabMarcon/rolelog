@@ -42,13 +42,13 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
     // Slide 1: Capa + Resumo Geral Separado
     list.push({
       id: "summary",
-      gradient: "from-violet-950 via-zinc-950 to-indigo-950",
+      gradient: "from-pink-950 via-zinc-950 to-indigo-950",
       content: (
         <div className="flex flex-col items-center text-center">
-          <div className="flex size-16 items-center justify-center rounded-3xl bg-violet-500/20 text-violet-300 ring-1 ring-violet-400/30">
+          <div className="flex size-16 items-center justify-center rounded-3xl bg-pink-500/20 text-pink-300 ring-1 ring-pink-400/30">
             <Compass className="size-8" strokeWidth={1.75} />
           </div>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-pink-300">
             Retrospectiva Role
           </p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-zinc-50">
@@ -57,7 +57,7 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
 
           <div className="mt-8 grid w-full grid-cols-2 gap-3">
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-3xl font-extrabold text-violet-300">
+              <p className="text-3xl font-extrabold text-pink-300">
                 {stats.summary.totalRoles}
               </p>
               <p className="mt-1 text-xs font-medium text-zinc-300">Rolês</p>
@@ -194,7 +194,7 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
     if (stats.panelinha) {
       list.push({
         id: "panelinha",
-        gradient: "from-fuchsia-950 via-zinc-950 to-violet-950",
+        gradient: "from-fuchsia-950 via-zinc-950 to-pink-950",
         content: (
           <div className="flex flex-col items-center text-center">
             <div className="flex size-16 items-center justify-center rounded-3xl bg-fuchsia-500/20 text-fuchsia-300 ring-1 ring-fuchsia-400/30">
@@ -298,13 +298,13 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
     if (stats.photoOfPeriod) {
       list.push({
         id: "photo",
-        gradient: "from-violet-950 via-zinc-950 to-fuchsia-950",
+        gradient: "from-pink-950 via-zinc-950 to-fuchsia-950",
         content: (
           <div className="flex w-full flex-col items-center text-center">
-            <div className="flex size-12 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-300">
+            <div className="flex size-12 items-center justify-center rounded-2xl bg-pink-500/20 text-pink-300">
               <Trophy className="size-6" strokeWidth={1.75} />
             </div>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">
+            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-pink-300">
               A Mídia do Período
             </p>
             <div className="mt-4 w-full overflow-hidden rounded-2xl border border-white/15 bg-black">
@@ -347,7 +347,7 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
 
       list.push({
         id: "annual",
-        gradient: "from-indigo-950 via-zinc-950 to-violet-950",
+        gradient: "from-indigo-950 via-zinc-950 to-pink-950",
         content: (
           <div className="flex w-full flex-col items-center text-center">
             <div className="flex size-12 items-center justify-center rounded-2xl bg-indigo-500/20 text-indigo-300">
@@ -388,7 +388,7 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
                         width={14}
                         height={roleH}
                         rx={3}
-                        fill="#8b5cf6"
+                        fill="#ec4899"
                       />
                       <text
                         x={x + 7}
@@ -405,7 +405,7 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
               </svg>
               <div className="mt-1 flex items-center justify-center gap-4 text-[10px] text-zinc-400">
                 <span className="flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-violet-500" />
+                  <span className="size-2 rounded-full bg-pink-500" />
                   Rolês
                 </span>
                 <span className="flex items-center gap-1">
@@ -458,24 +458,24 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
   return (
     <>
       {/* Card de resumo + CTA para abrir Stories */}
-      <div className="space-y-4 rounded-2xl border border-zinc-800 bg-gradient-to-br from-violet-950/40 via-zinc-900/90 to-zinc-900/80 p-5">
+      <div className="space-y-4 rounded-2xl border border-zinc-800 bg-gradient-to-br from-pink-950/40 via-zinc-900/90 to-zinc-900/80 p-5">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-violet-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-pink-400">
               {stats.periodLabel}
             </p>
             <h2 className="mt-1 text-lg font-bold text-zinc-50">
               Resumo da Retrospectiva
             </h2>
           </div>
-          <div className="flex size-10 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-400">
+          <div className="flex size-10 items-center justify-center rounded-2xl bg-pink-500/15 text-pink-400">
             <Sparkles className="size-5" strokeWidth={1.75} />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
-            <p className="text-2xl font-extrabold text-violet-400">
+            <p className="text-2xl font-extrabold text-pink-400">
               {stats.summary.totalRoles}
             </p>
             <p className="text-xs text-zinc-400">Rolês</p>
@@ -509,7 +509,7 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
               setCurrentIndex(0);
               setOpen(true);
             }}
-            className="h-12 w-full rounded-2xl bg-violet-500 text-sm font-semibold text-zinc-50 hover:bg-violet-600"
+            className="h-12 w-full rounded-2xl bg-pink-500 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
           >
             <Play className="mr-2 size-4 fill-current" />
             Assistir Stories ({slides.length} slides)

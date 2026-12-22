@@ -129,7 +129,7 @@ export function EditQuoteDialog({
           <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="flex size-8 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+                <div className="flex size-8 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
                   <Quote className="size-4" strokeWidth={1.75} />
                 </div>
                 <h2 className="text-base font-semibold text-zinc-50">
@@ -175,7 +175,7 @@ export function EditQuoteDialog({
                     className={cn(
                       "flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-medium transition-colors",
                       authorMode === "member"
-                        ? "border-violet-500 bg-violet-500/15 text-violet-200"
+                        ? "border-pink-500 bg-pink-500/15 text-pink-200"
                         : "border-zinc-800 bg-zinc-950 text-zinc-400"
                     )}
                   >
@@ -188,7 +188,7 @@ export function EditQuoteDialog({
                     className={cn(
                       "flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-medium transition-colors",
                       authorMode === "guest"
-                        ? "border-violet-500 bg-violet-500/15 text-violet-200"
+                        ? "border-pink-500 bg-pink-500/15 text-pink-200"
                         : "border-zinc-800 bg-zinc-950 text-zinc-400"
                     )}
                   >
@@ -201,7 +201,7 @@ export function EditQuoteDialog({
                   <select
                     value={authorId}
                     onChange={(e) => setAuthorId(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 text-base text-zinc-100 focus:border-violet-500 focus:outline-none"
+                    className="h-10 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 text-base text-zinc-100 focus:border-pink-500 focus:outline-none"
                   >
                     {profiles.map((profile) => (
                       <option key={profile.id} value={profile.id}>
@@ -230,7 +230,7 @@ export function EditQuoteDialog({
                   id={`edit-quote-event-${quote.id}`}
                   value={eventId}
                   onChange={(e) => setEventId(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 text-base text-zinc-100 focus:border-violet-500 focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 text-base text-zinc-100 focus:border-pink-500 focus:outline-none"
                 >
                   <option value="">Sem vínculo</option>
                   {events.map((ev) => (
@@ -244,7 +244,7 @@ export function EditQuoteDialog({
               <Button
                 type="submit"
                 disabled={isPending}
-                className="h-11 w-full rounded-xl bg-violet-500 text-sm font-semibold text-zinc-50 hover:bg-violet-600"
+                className="h-11 w-full rounded-xl bg-pink-500 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
               >
                 {isPending ? (
                   <>

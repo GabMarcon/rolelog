@@ -179,7 +179,7 @@ export function EventChallenges({
     <section className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-          <Dices className="size-4 text-violet-400" strokeWidth={1.75} />
+          <Dices className="size-4 text-pink-400" strokeWidth={1.75} />
           Desafios
         </h2>
 
@@ -199,7 +199,7 @@ export function EventChallenges({
           type="button"
           disabled={drawing}
           onClick={handleDraw}
-          className="h-10 rounded-xl bg-violet-500 text-xs font-semibold text-zinc-50 hover:bg-violet-600"
+          className="h-10 rounded-xl bg-pink-500 text-xs font-semibold text-zinc-50 hover:bg-pink-600"
         >
           {drawing ? (
             <Loader2 className="mr-1.5 size-3.5 animate-spin" />
@@ -230,10 +230,10 @@ export function EventChallenges({
             return (
               <div
                 key={item.id}
-                className="space-y-3 rounded-xl border border-violet-500/35 bg-violet-500/10 p-3.5"
+                className="space-y-3 rounded-xl border border-pink-500/35 bg-pink-500/10 p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-violet-300">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-pink-300">
                     Seu desafio ativo
                   </span>
                   <Badge
@@ -339,7 +339,7 @@ export function EventChallenges({
                           type: item.proofMedia!.type,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-violet-300 hover:border-violet-500/40"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-pink-300 hover:border-pink-500/40"
                     >
                       <ImageIcon className="size-3" strokeWidth={1.75} />
                       Ver prova
@@ -406,7 +406,7 @@ export function EventChallenges({
             <button
               type="button"
               onClick={() => proofInputRef.current?.click()}
-              className="flex h-36 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-zinc-700 bg-zinc-950 text-zinc-400 transition-colors hover:border-violet-500/50 hover:text-zinc-200"
+              className="flex h-36 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-zinc-700 bg-zinc-950 text-zinc-400 transition-colors hover:border-pink-500/50 hover:text-zinc-200"
             >
               {proofPreview && proofFile ? (
                 proofFile.type.startsWith("video/") ? (

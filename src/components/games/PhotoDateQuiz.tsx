@@ -132,7 +132,7 @@ export function PhotoDateQuiz({
               className={cn(
                 "flex items-center justify-between rounded-2xl border px-4 py-3.5 text-left text-xs font-semibold transition-all",
                 !revealed &&
-                  "border-zinc-800 bg-zinc-900/80 text-zinc-100 hover:border-violet-500/50 hover:bg-zinc-900",
+                  "border-zinc-800 bg-zinc-900/80 text-zinc-100 hover:border-pink-500/50 hover:bg-zinc-900",
                 revealed &&
                   isCorrect &&
                   "border-emerald-500/50 bg-emerald-500/15 text-emerald-200",
@@ -168,7 +168,7 @@ export function PhotoDateQuiz({
         <Button
           type="button"
           onClick={nextRound}
-          className="h-11 w-full rounded-2xl bg-violet-500 text-sm font-semibold text-zinc-50 hover:bg-violet-600"
+          className="h-11 w-full rounded-2xl bg-pink-500 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
         >
           <RefreshCw className="mr-2 size-4" strokeWidth={2} />
           Próxima foto

@@ -35,7 +35,7 @@ export function EventFeed({ events }: { events: EventCardData[] }) {
             className={cn(
               "flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors",
               filter === tab.value
-                ? "bg-violet-500 text-zinc-50"
+                ? "bg-pink-500 text-zinc-50"
                 : "text-zinc-400 hover:text-zinc-200"
             )}
           >
@@ -53,7 +53,7 @@ export function EventFeed({ events }: { events: EventCardData[] }) {
       {/* Lista ou Empty State */}
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 px-6 py-12 text-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-500/30">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-pink-500/15 text-pink-400 ring-1 ring-pink-500/30">
             <Compass className="size-6" strokeWidth={1.75} />
           </div>
           <h2 className="mt-4 text-base font-semibold text-zinc-100">
@@ -69,7 +69,7 @@ export function EventFeed({ events }: { events: EventCardData[] }) {
           </p>
           <Link
             href="/events/new"
-            className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-violet-500 px-4 text-sm font-semibold text-zinc-50 transition-colors hover:bg-violet-600"
+            className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-pink-500 px-4 text-sm font-semibold text-zinc-50 transition-colors hover:bg-pink-600"
           >
             <Plus className="mr-1.5 size-4" strokeWidth={2} />
             Criar primeiro rolê

@@ -186,7 +186,7 @@ export function ChallengeCatalogDialog({
       {/* Topo */}
       <div className="mx-auto flex w-full max-w-md items-center justify-between border-b border-zinc-800 px-4 py-3.5">
         <div className="flex items-center gap-2">
-          <div className="flex size-8 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+          <div className="flex size-8 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
             {mode === "pick" ? (
               <Dices className="size-4" strokeWidth={1.75} />
             ) : (
@@ -207,7 +207,7 @@ export function ChallengeCatalogDialog({
           <button
             type="button"
             onClick={() => setShowSuggest((s) => !s)}
-            className="inline-flex h-8 items-center gap-1 rounded-xl bg-violet-500 px-2.5 text-xs font-semibold text-zinc-50 hover:bg-violet-600"
+            className="inline-flex h-8 items-center gap-1 rounded-xl bg-pink-500 px-2.5 text-xs font-semibold text-zinc-50 hover:bg-pink-600"
           >
             <Plus className="size-3.5" strokeWidth={2} />
             Sugerir
@@ -241,7 +241,7 @@ export function ChallengeCatalogDialog({
               className={cn(
                 "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors",
                 filter === tab.value
-                  ? "border-violet-500 bg-violet-500/20 text-violet-200"
+                  ? "border-pink-500 bg-pink-500/20 text-pink-200"
                   : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200"
               )}
             >
@@ -283,7 +283,7 @@ export function ChallengeCatalogDialog({
             <Button
               type="submit"
               disabled={isPending}
-              className="h-9 w-full rounded-xl bg-violet-500 text-xs font-semibold text-zinc-50 hover:bg-violet-600"
+              className="h-9 w-full rounded-xl bg-pink-500 text-xs font-semibold text-zinc-50 hover:bg-pink-600"
             >
               {isPending ? (
                 <Loader2 className="mr-1.5 size-3.5 animate-spin" />
@@ -404,7 +404,7 @@ export function ChallengeCatalogDialog({
                     {mode === "pick" ? "Já concluído" : "Concluído"}
                   </span>
                 ) : item.activeInThisEvent ? (
-                  <span className="rounded-full border border-violet-500/30 bg-violet-500/15 px-2.5 py-1 text-[11px] font-semibold text-violet-300">
+                  <span className="rounded-full border border-pink-500/30 bg-pink-500/15 px-2.5 py-1 text-[11px] font-semibold text-pink-300">
                     Ativo agora
                   </span>
                 ) : mode === "pick" ? (
@@ -412,7 +412,7 @@ export function ChallengeCatalogDialog({
                     type="button"
                     disabled={isPending}
                     onClick={() => handlePick(item.id)}
-                    className="h-8 rounded-xl bg-violet-500 px-3 text-xs font-semibold text-zinc-50 hover:bg-violet-600"
+                    className="h-8 rounded-xl bg-pink-500 px-3 text-xs font-semibold text-zinc-50 hover:bg-pink-600"
                   >
                     Encarar
                   </Button>
@@ -469,7 +469,7 @@ export function ChallengeCatalogDialog({
               <Button
                 type="submit"
                 disabled={isPending}
-                className="flex-1 rounded-xl bg-violet-500 text-zinc-50"
+                className="flex-1 rounded-xl bg-pink-500 text-zinc-50"
               >
                 Salvar
               </Button>

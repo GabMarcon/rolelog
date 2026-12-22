@@ -113,7 +113,7 @@ export default async function GamesPage() {
     <div className="space-y-4">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-zinc-50">
-          <Gamepad2 className="size-5 text-violet-400" strokeWidth={1.75} />
+          <Gamepad2 className="size-5 text-pink-400" strokeWidth={1.75} />
           Minigames do Grupo
         </h1>
         <p className="text-sm text-zinc-400">
@@ -125,14 +125,14 @@ export default async function GamesPage() {
         <TabsList className="grid w-full grid-cols-2 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-1">
           <TabsTrigger
             value="quotes"
-            className="gap-1.5 rounded-xl text-xs font-semibold data-[state=active]:bg-violet-500 data-[state=active]:text-zinc-50"
+            className="gap-1.5 rounded-xl text-xs font-semibold data-[state=active]:bg-pink-500 data-[state=active]:text-zinc-50"
           >
             <Quote className="size-3.5" strokeWidth={1.75} />
             Quem falou?
           </TabsTrigger>
           <TabsTrigger
             value="photos"
-            className="gap-1.5 rounded-xl text-xs font-semibold data-[state=active]:bg-violet-500 data-[state=active]:text-zinc-50"
+            className="gap-1.5 rounded-xl text-xs font-semibold data-[state=active]:bg-pink-500 data-[state=active]:text-zinc-50"
           >
             <Camera className="size-3.5" strokeWidth={1.75} />
             De quando foi?

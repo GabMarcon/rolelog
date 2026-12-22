@@ -82,7 +82,7 @@ export default async function WrappedPage({
       <div className="flex items-center justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-zinc-50">
-            <Sparkles className="size-5 text-violet-400" strokeWidth={1.75} />
+            <Sparkles className="size-5 text-pink-400" strokeWidth={1.75} />
             Retrospectiva
           </h1>
           <p className="text-sm text-zinc-400">
@@ -100,7 +100,7 @@ export default async function WrappedPage({
             className={cn(
               "rounded-xl py-2 text-center text-xs font-semibold transition-colors",
               periodType === opt.value
-                ? "bg-violet-500 text-zinc-50"
+                ? "bg-pink-500 text-zinc-50"
                 : "text-zinc-400 hover:text-zinc-200"
             )}
           >

@@ -106,13 +106,13 @@ export function QuoteQuiz({
       </div>
 
       {/* Card da Pérola */}
-      <div className="relative overflow-hidden rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/40 via-zinc-900 to-zinc-950 p-6 text-center">
+      <div className="relative overflow-hidden rounded-2xl border border-pink-500/30 bg-gradient-to-br from-pink-950/40 via-zinc-900 to-zinc-950 p-6 text-center">
         <Quote
           aria-hidden="true"
-          className="pointer-events-none absolute -top-2 -right-2 size-24 text-violet-500/10"
+          className="pointer-events-none absolute -top-2 -right-2 size-24 text-pink-500/10"
           strokeWidth={1.25}
         />
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-300">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-pink-300">
           Quem falou isso?
         </p>
         <blockquote className="relative z-10 mt-3 text-lg leading-relaxed font-bold text-zinc-50">
@@ -136,7 +136,7 @@ export function QuoteQuiz({
               className={cn(
                 "flex items-center justify-between rounded-2xl border px-4 py-3.5 text-left text-sm font-semibold transition-all",
                 !revealed &&
-                  "border-zinc-800 bg-zinc-900/80 text-zinc-100 hover:border-violet-500/50 hover:bg-zinc-900",
+                  "border-zinc-800 bg-zinc-900/80 text-zinc-100 hover:border-pink-500/50 hover:bg-zinc-900",
                 revealed &&
                   isCorrect &&
                   "border-emerald-500/50 bg-emerald-500/15 text-emerald-200",
@@ -169,7 +169,7 @@ export function QuoteQuiz({
         <Button
           type="button"
           onClick={nextRound}
-          className="h-11 w-full rounded-2xl bg-violet-500 text-sm font-semibold text-zinc-50 hover:bg-violet-600"
+          className="h-11 w-full rounded-2xl bg-pink-500 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
         >
           <RefreshCw className="mr-2 size-4" strokeWidth={2} />
           Próxima pérola

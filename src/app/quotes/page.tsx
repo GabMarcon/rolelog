@@ -102,7 +102,7 @@ export default async function QuotesPage() {
 
       {quotes.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 px-6 py-12 text-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-500/30">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-pink-500/15 text-pink-400 ring-1 ring-pink-500/30">
             <Quote className="size-6" strokeWidth={1.75} />
           </div>
           <h2 className="mt-4 text-base font-semibold text-zinc-100">
@@ -131,7 +131,7 @@ export default async function QuotesPage() {
               >
                 <Quote
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-2 -right-2 size-24 text-violet-500/[0.07]"
+                  className="pointer-events-none absolute -top-2 -right-2 size-24 text-pink-500/[0.07]"
                   strokeWidth={1.25}
                 />
 
@@ -163,7 +163,7 @@ export default async function QuotesPage() {
                 <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-3">
                   <div className="flex items-center gap-2">
                     <Avatar className="size-6 border border-zinc-800">
-                      <AvatarFallback className="bg-violet-500/15 text-[10px] font-bold text-violet-300">
+                      <AvatarFallback className="bg-pink-500/15 text-[10px] font-bold text-pink-300">
                         {getInitials(quote.authorName)}
                       </AvatarFallback>
                     </Avatar>
@@ -189,7 +189,7 @@ export default async function QuotesPage() {
                   <div className="relative z-10 mt-2.5">
                     <Link
                       href={`/events/${quote.event.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:border-violet-500/40 hover:text-zinc-100"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:border-pink-500/40 hover:text-zinc-100"
                     >
                       {quote.event.event_type === "trip" ? (
                         <Plane
@@ -198,7 +198,7 @@ export default async function QuotesPage() {
                         />
                       ) : (
                         <Sparkles
-                          className="size-3 text-violet-400"
+                          className="size-3 text-pink-400"
                           strokeWidth={1.75}
                         />
                       )}

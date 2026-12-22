@@ -78,7 +78,7 @@ export function StickerManagerDialog({
         onClick={() => setOpen(true)}
         aria-label="Criar nova figurinha"
         title="Nova figurinha do grupo"
-        className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-dashed border-zinc-700 bg-zinc-900/80 text-zinc-400 transition-colors hover:border-violet-500/60 hover:text-violet-300"
+        className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-dashed border-zinc-700 bg-zinc-900/80 text-zinc-400 transition-colors hover:border-pink-500/60 hover:text-pink-300"
       >
         <Plus className="size-4" strokeWidth={2} />
       </button>
@@ -92,7 +92,7 @@ export function StickerManagerDialog({
           <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="flex size-8 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+                <div className="flex size-8 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
                   <Sticker className="size-4" strokeWidth={1.75} />
                 </div>
                 <h2 className="text-base font-semibold text-zinc-50">
@@ -124,7 +124,7 @@ export function StickerManagerDialog({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-32 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-zinc-700 bg-zinc-950 text-zinc-400 transition-colors hover:border-violet-500/50 hover:text-zinc-200"
+                className="flex h-32 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-zinc-700 bg-zinc-950 text-zinc-400 transition-colors hover:border-pink-500/50 hover:text-zinc-200"
               >
                 {previewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -164,7 +164,7 @@ export function StickerManagerDialog({
               <Button
                 type="submit"
                 disabled={isUploading || isPending || !file || !name.trim()}
-                className="h-11 w-full rounded-xl bg-violet-500 text-sm font-semibold text-zinc-50 hover:bg-violet-600"
+                className="h-11 w-full rounded-xl bg-pink-500 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
               >
                 {isUploading || isPending ? (
                   <>

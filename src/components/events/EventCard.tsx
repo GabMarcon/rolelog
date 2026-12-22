@@ -51,7 +51,7 @@ export function EventCard({ event }: { event: EventCardData }) {
             Viagem
           </Badge>
         ) : (
-          <Badge className="gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/15 px-2.5 py-0.5 text-[11px] font-medium text-violet-300 hover:bg-violet-500/15">
+          <Badge className="gap-1.5 rounded-full border border-pink-500/30 bg-pink-500/15 px-2.5 py-0.5 text-[11px] font-medium text-pink-300 hover:bg-pink-500/15">
             <Sparkles className="size-3" strokeWidth={2} />
             Rolê
           </Badge>
@@ -139,7 +139,7 @@ export function EventCard({ event }: { event: EventCardData }) {
 
           {isLocked && event.reveal_at && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-zinc-950/55 px-3 text-center backdrop-blur-sm">
-              <div className="flex size-9 items-center justify-center rounded-full bg-zinc-900/90 text-violet-400 ring-1 ring-zinc-700">
+              <div className="flex size-9 items-center justify-center rounded-full bg-zinc-900/90 text-pink-400 ring-1 ring-zinc-700">
                 <Lock className="size-4" strokeWidth={1.75} />
               </div>
               <p className="text-xs font-medium text-zinc-100">

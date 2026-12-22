@@ -40,7 +40,7 @@ src/
 ### 3. Identidade Visual (Tema Escuro Fixo)
 - Fundo base: `bg-zinc-950` (`#09090b`)
 - Superfícies/cards: `bg-zinc-900/80` com bordas `border-zinc-800`
-- Cor de destaque: `violet-500`
+- Cor de destaque: `pink-500` / `rose-500` (`#ec4899` / `#f43f5e`)
 - Cantos arredondados: `rounded-2xl`
 
 ### 4. REGRA DE ICONOGRAFIA (ZERO EMOJIS)

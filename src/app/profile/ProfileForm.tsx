@@ -53,7 +53,7 @@ export function ProfileForm({ currentNickname }: { currentNickname: string }) {
         <Button
           type="submit"
           disabled={isPending}
-          className="w-full rounded-xl bg-violet-500 text-zinc-50 hover:bg-violet-600"
+          className="w-full rounded-xl bg-pink-500 text-zinc-50 hover:bg-pink-600"
         >
           {isPending ? (
             <>

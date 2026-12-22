@@ -58,8 +58,8 @@ const REACTION_META: Record<
   skull: {
     label: "Morto",
     Icon: Skull,
-    activeClass: "border-violet-500/50 bg-violet-500/15 text-violet-300",
-    iconClass: "text-violet-400",
+    activeClass: "border-pink-500/50 bg-pink-500/15 text-pink-300",
+    iconClass: "text-pink-400",
   },
   trophy: {
     label: "Lendário",
@@ -269,7 +269,7 @@ export function MediaViewerModal({
                 className={cn(
                   "flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-all active:scale-95",
                   active
-                    ? "border-violet-500/60 bg-violet-500/20 text-violet-200"
+                    ? "border-pink-500/60 bg-pink-500/20 text-pink-200"
                     : "border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-700"
                 )}
               >
@@ -326,7 +326,7 @@ export function MediaViewerModal({
           <Button
             type="submit"
             disabled={sendingComment || !commentText.trim()}
-            className="shrink-0 rounded-xl bg-violet-500 text-zinc-50 hover:bg-violet-600"
+            className="shrink-0 rounded-xl bg-pink-500 text-zinc-50 hover:bg-pink-600"
           >
             <Send className="size-4" strokeWidth={1.75} />
           </Button>

@@ -63,7 +63,7 @@ export default async function MapPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold tracking-tight text-zinc-50">
-            <Map className="size-5 text-violet-400" strokeWidth={1.75} />
+            <Map className="size-5 text-pink-400" strokeWidth={1.75} />
             Mapa dos Rolês
           </h1>
           <p className="text-sm text-zinc-400">
@@ -75,7 +75,7 @@ export default async function MapPage() {
 
         <div className="flex items-center gap-2 text-[11px] text-zinc-400">
           <span className="inline-flex items-center gap-1">
-            <MapPin className="size-3.5 text-violet-400" strokeWidth={2} />
+            <MapPin className="size-3.5 text-pink-400" strokeWidth={2} />
             Rolê
           </span>
           <span className="inline-flex items-center gap-1">
@@ -87,7 +87,7 @@ export default async function MapPage() {
 
       {events.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 px-6 py-12 text-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-500/30">
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-pink-500/15 text-pink-400 ring-1 ring-pink-500/30">
             <Map className="size-6" strokeWidth={1.75} />
           </div>
           <h2 className="mt-4 text-base font-semibold text-zinc-100">
@@ -99,7 +99,7 @@ export default async function MapPage() {
           </p>
           <Link
             href="/events/new"
-            className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-violet-500 px-4 text-sm font-semibold text-zinc-50 hover:bg-violet-600"
+            className="mt-5 inline-flex h-10 items-center justify-center rounded-xl bg-pink-500 px-4 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
           >
             <Plus className="mr-1.5 size-4" strokeWidth={2} />
             Registrar com local

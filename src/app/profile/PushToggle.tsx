@@ -112,7 +112,7 @@ export function PushToggle() {
   return (
     <div className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
       <div className="flex items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
           <Bell className="size-5" strokeWidth={1.75} />
         </div>
         <div>

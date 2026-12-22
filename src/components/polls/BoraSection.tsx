@@ -70,11 +70,11 @@ export function BoraSection({
         return (
           <div
             key={poll.id}
-            className="space-y-3 rounded-2xl border border-violet-500/35 bg-gradient-to-br from-violet-950/35 via-zinc-900/90 to-zinc-900/80 p-4"
+            className="space-y-3 rounded-2xl border border-pink-500/35 bg-gradient-to-br from-pink-950/35 via-zinc-900/90 to-zinc-900/80 p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Flame className="size-4 text-violet-400" strokeWidth={2} />
+                <Flame className="size-4 text-pink-400" strokeWidth={2} />
                 <h2 className="text-sm font-bold text-zinc-50">{poll.title}</h2>
               </div>
               <span className="text-[11px] text-zinc-400">
@@ -98,14 +98,14 @@ export function BoraSection({
                     className={cn(
                       "relative w-full overflow-hidden rounded-xl border px-3 py-2.5 text-left transition-colors",
                       voted
-                        ? "border-violet-500/60 bg-zinc-950"
+                        ? "border-pink-500/60 bg-zinc-950"
                         : "border-zinc-800 bg-zinc-950/70 hover:border-zinc-700"
                     )}
                   >
                     <div
                       className={cn(
                         "pointer-events-none absolute inset-y-0 left-0 transition-all duration-300",
-                        voted ? "bg-violet-500/25" : "bg-zinc-800/60"
+                        voted ? "bg-pink-500/25" : "bg-zinc-800/60"
                       )}
                       style={{ width: `${pct}%` }}
                     />
@@ -113,7 +113,7 @@ export function BoraSection({
                       <span className="flex items-center gap-1.5 font-semibold text-zinc-100">
                         {voted && (
                           <Check
-                            className="size-3.5 text-violet-300"
+                            className="size-3.5 text-pink-300"
                             strokeWidth={2.5}
                           />
                         )}
@@ -132,7 +132,7 @@ export function BoraSection({
               type="button"
               disabled={isPending}
               onClick={() => handleConvert(poll.id)}
-              className="h-9 w-full rounded-xl bg-violet-500 text-xs font-semibold text-zinc-50 hover:bg-violet-600"
+              className="h-9 w-full rounded-xl bg-pink-500 text-xs font-semibold text-zinc-50 hover:bg-pink-600"
             >
               {isPending ? (
                 <Loader2 className="mr-1.5 size-3.5 animate-spin" />
