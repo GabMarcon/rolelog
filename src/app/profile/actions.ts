@@ -41,6 +41,39 @@ export async function updateNicknameAction(
   return { success: "Apelido atualizado com sucesso." };
 }
 
+export async function updateAvatarAction(
+  avatarUrl: string
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Não autenticado." };
+  }
+
+  const trimmed = avatarUrl.trim();
+  if (!trimmed) {
+    return { error: "URL da foto inválida." };
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ avatar_url: trimmed })
+    .eq("id", user.id);
+
+  if (error) {
+    console.error("[updateAvatarAction] erro:", error);
+    return { error: `Erro ao salvar foto de perfil: ${error.message}` };
+  }
+
+  revalidatePath("/profile");
+  revalidatePath("/");
+  revalidatePath("/quotes");
+  return {};
+}
+
 export async function signOutAction() {
   const supabase = await createClient();
   await supabase.auth.signOut();

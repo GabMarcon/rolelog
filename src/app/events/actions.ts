@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { EventType, ParticipantStatus, ReactionKey } from "@/lib/events";
+import type { EventType, ParticipantStatus } from "@/lib/events";
 
 export type CreateEventPayload = {
   event_type: EventType;
@@ -415,7 +415,7 @@ export async function saveEventMediaAction(
 export async function toggleReactionAction(
   mediaId: string,
   eventId: string,
-  reactionKey: ReactionKey
+  reactionKey: string
 ): Promise<{ added?: boolean; error?: string }> {
   const supabase = await createClient();
   const {

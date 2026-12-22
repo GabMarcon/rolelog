@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { Calendar, Mail, User } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Calendar, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -11,15 +10,7 @@ import {
 } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "./ProfileForm";
-
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
+import { AvatarUploader } from "./AvatarUploader";
 
 export default async function ProfilePage() {
   const supabase = await createClient();
@@ -57,13 +48,10 @@ export default async function ProfilePage() {
     <div className="space-y-4">
       <Card className="rounded-2xl border-zinc-800 bg-zinc-900/80">
         <CardHeader className="flex flex-row items-center gap-4">
-          <Avatar className="size-14 border border-zinc-800 bg-zinc-950">
-            <AvatarFallback className="bg-violet-500/15 text-base font-bold text-violet-300">
-              {getInitials(nickname || name) || (
-                <User className="size-5" strokeWidth={1.75} />
-              )}
-            </AvatarFallback>
-          </Avatar>
+          <AvatarUploader
+            currentAvatarUrl={profile?.avatar_url ?? null}
+            displayName={nickname || name}
+          />
 
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-center gap-2">

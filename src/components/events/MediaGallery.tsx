@@ -22,6 +22,7 @@ import {
 } from "@/lib/events";
 import { cn } from "@/lib/utils";
 import { saveEventMediaAction } from "@/app/events/actions";
+import type { CustomStickerItem } from "@/app/stickers/actions";
 import { MediaViewerModal } from "./MediaViewerModal";
 
 function formatCountdown(msRemaining: number): string {
@@ -42,6 +43,7 @@ export function MediaGallery({
   media,
   currentUserId,
   currentUserProfile,
+  stickers,
 }: {
   eventId: string;
   eventType: EventType;
@@ -49,6 +51,7 @@ export function MediaGallery({
   media: MediaItem[];
   currentUserId: string;
   currentUserProfile: ProfileSummary;
+  stickers: CustomStickerItem[];
 }) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -264,6 +267,7 @@ export function MediaGallery({
           eventId={eventId}
           currentUserId={currentUserId}
           currentUserProfile={currentUserProfile}
+          initialStickers={stickers}
           onClose={() => setActiveMedia(null)}
         />
       )}

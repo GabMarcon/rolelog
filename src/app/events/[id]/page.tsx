@@ -23,6 +23,7 @@ import {
 import { EventParticipantsBar } from "@/components/events/EventParticipantsBar";
 import { EventHeaderActions } from "@/components/events/EventHeaderActions";
 import { MediaGallery } from "@/components/events/MediaGallery";
+import type { CustomStickerItem } from "@/app/stickers/actions";
 import { cn } from "@/lib/utils";
 
 export default async function EventDetailPage({
@@ -41,7 +42,8 @@ export default async function EventDetailPage({
     redirect("/login");
   }
 
-  const [{ data: event }, { data: currentProfile }] = await Promise.all([
+  const [{ data: event }, { data: currentProfile }, { data: stickersRaw }] =
+    await Promise.all([
     supabase
       .from("events")
       .select(
@@ -109,6 +111,10 @@ export default async function EventDetailPage({
       .select("id, name, nickname, avatar_url")
       .eq("id", user.id)
       .maybeSingle(),
+    supabase
+      .from("custom_stickers")
+      .select("id, name, url")
+      .order("created_at", { ascending: false }),
   ]);
 
   if (!event) {
@@ -281,6 +287,7 @@ export default async function EventDetailPage({
         media={media}
         currentUserId={user.id}
         currentUserProfile={userProfile}
+        stickers={(stickersRaw ?? []) as CustomStickerItem[]}
       />
     </div>
   );

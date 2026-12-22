@@ -25,6 +25,8 @@ import {
 } from "@/lib/events";
 import { cn } from "@/lib/utils";
 import { addCommentAction, toggleReactionAction } from "@/app/events/actions";
+import type { CustomStickerItem } from "@/app/stickers/actions";
+import { StickerManagerDialog } from "@/components/stickers/StickerManagerDialog";
 
 const REACTION_META: Record<
   ReactionKey,
@@ -72,24 +74,27 @@ export function MediaViewerModal({
   eventId,
   currentUserId,
   currentUserProfile,
+  initialStickers,
   onClose,
 }: {
   media: MediaItem;
   eventId: string;
   currentUserId: string;
   currentUserProfile: ProfileSummary;
+  initialStickers: CustomStickerItem[];
   onClose: () => void;
 }) {
   const [interactions, setInteractions] = useState<MediaInteractionItem[]>(
     media.interactions
   );
+  const [stickers, setStickers] = useState<CustomStickerItem[]>(initialStickers);
   const [commentText, setCommentText] = useState("");
   const [sendingComment, setSendingComment] = useState(false);
 
   const reactions = interactions.filter((i) => i.type === "reaction");
   const comments = interactions.filter((i) => i.type === "comment");
 
-  const handleToggleReaction = async (key: ReactionKey) => {
+  const handleToggleReaction = async (key: string) => {
     const existing = reactions.find(
       (r) => r.user_id === currentUserId && r.content === key
     );
@@ -215,9 +220,9 @@ export function MediaViewerModal({
         )}
       </div>
 
-      {/* Reações rápidas em SVG + Comentários */}
+      {/* Reações rápidas em SVG + Figurinhas do grupo + Comentários */}
       <div className="mx-auto flex w-full max-w-md flex-col gap-3 border-t border-zinc-800 bg-zinc-950 px-4 pt-3 pb-5">
-        <div className="flex items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {REACTION_KEYS.map((key) => {
             const { label, Icon, activeClass, iconClass } = REACTION_META[key];
             const count = reactions.filter((r) => r.content === key).length;
@@ -232,7 +237,7 @@ export function MediaViewerModal({
                 onClick={() => handleToggleReaction(key)}
                 aria-label={label}
                 className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-semibold transition-all active:scale-95",
+                  "flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all active:scale-95",
                   active
                     ? activeClass
                     : "border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
@@ -246,6 +251,44 @@ export function MediaViewerModal({
               </button>
             );
           })}
+
+          {stickers.map((sticker) => {
+            const key = `sticker:${sticker.id}`;
+            const count = reactions.filter((r) => r.content === key).length;
+            const active = reactions.some(
+              (r) => r.content === key && r.user_id === currentUserId
+            );
+
+            return (
+              <button
+                key={sticker.id}
+                type="button"
+                onClick={() => handleToggleReaction(key)}
+                aria-label={sticker.name}
+                title={sticker.name}
+                className={cn(
+                  "flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-all active:scale-95",
+                  active
+                    ? "border-violet-500/60 bg-violet-500/20 text-violet-200"
+                    : "border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-700"
+                )}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={sticker.url}
+                  alt={sticker.name}
+                  className="size-6 rounded-md object-cover"
+                />
+                {count > 0 && <span>{count}</span>}
+              </button>
+            );
+          })}
+
+          <StickerManagerDialog
+            onStickerCreated={(newSticker) =>
+              setStickers((prev) => [newSticker, ...prev])
+            }
+          />
         </div>
 
         {/* Lista de comentários */}
