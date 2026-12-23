@@ -23,6 +23,7 @@ export function BottomNav() {
       <div className="grid h-16 grid-cols-5 items-center px-1.5">
         <Link
           href="/"
+          prefetch={true}
           className={cn(
             "flex flex-col items-center justify-center gap-1 rounded-2xl py-1.5 text-[11px] font-medium transition-colors",
             isActive("/")
@@ -36,6 +37,7 @@ export function BottomNav() {
 
         <Link
           href="/quotes"
+          prefetch={true}
           className={cn(
             "flex flex-col items-center justify-center gap-1 rounded-2xl py-1.5 text-[11px] font-medium transition-colors",
             isActive("/quotes")
@@ -49,6 +51,7 @@ export function BottomNav() {
 
         <Link
           href="/events/new"
+          prefetch={true}
           aria-label="Novo Rolê"
           className="flex flex-col items-center justify-center"
         >
@@ -64,6 +67,7 @@ export function BottomNav() {
 
         <Link
           href="/wrapped"
+          prefetch={true}
           className={cn(
             "flex flex-col items-center justify-center gap-1 rounded-2xl py-1.5 text-[11px] font-medium transition-colors",
             isActive("/wrapped")
@@ -77,6 +81,7 @@ export function BottomNav() {
 
         <Link
           href="/profile"
+          prefetch={true}
           className={cn(
             "flex flex-col items-center justify-center gap-1 rounded-2xl py-1.5 text-[11px] font-medium transition-colors",
             isActive("/profile")
