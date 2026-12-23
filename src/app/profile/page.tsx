@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createClient } from "@/lib/supabase/server";
 import { getAllPlayerCardStats } from "@/lib/gamification";
 import { PlayerCard } from "@/components/profile/PlayerCard";
+import { StorageUsageCard } from "@/components/profile/StorageUsageCard";
 import { ProfileForm } from "./ProfileForm";
 import { AvatarUploader } from "./AvatarUploader";
 import { PushToggle } from "./PushToggle";
@@ -177,6 +178,8 @@ export default async function ProfilePage() {
           />
         </CardContent>
       </Card>
+
+      <StorageUsageCard />
     </div>
   );
 }
