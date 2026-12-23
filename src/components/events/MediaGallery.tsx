@@ -9,6 +9,7 @@ import {
   ImagePlus,
   Loader2,
   Lock,
+  Play,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { saveEventMediaAction } from "@/app/events/actions";
 import type { CustomStickerItem } from "@/app/stickers/actions";
 import { MediaViewerModal } from "./MediaViewerModal";
+import { EventStoriesModal } from "./EventStoriesModal";
 
 function formatCountdown(msRemaining: number): string {
   if (msRemaining <= 0) return "00:00:00";
@@ -38,6 +40,9 @@ function formatCountdown(msRemaining: number): string {
 
 export function MediaGallery({
   eventId,
+  eventTitle,
+  eventDateLabel,
+  soundtrackUrl,
   eventType,
   revealAt,
   media,
@@ -46,6 +51,9 @@ export function MediaGallery({
   stickers,
 }: {
   eventId: string;
+  eventTitle: string;
+  eventDateLabel: string;
+  soundtrackUrl: string | null;
   eventType: EventType;
   revealAt: string | null;
   media: MediaItem[];
@@ -57,6 +65,7 @@ export function MediaGallery({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { uploadFiles, progress, isUploading } = useMediaUpload();
   const [activeMedia, setActiveMedia] = useState<MediaItem | null>(null);
+  const [storiesOpen, setStoriesOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const revealMs = revealAt ? new Date(revealAt).getTime() : null;
@@ -210,6 +219,19 @@ export function MediaGallery({
             />
           </div>
         )}
+
+        {!isLocked && media.length > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setStoriesOpen(true)}
+            className="h-10 w-full rounded-2xl border-pink-500/35 bg-gradient-to-r from-pink-500/15 to-rose-500/15 text-xs font-semibold text-pink-200 hover:border-pink-400/50 hover:from-pink-500/25 hover:to-rose-500/25"
+          >
+            <Play className="mr-1.5 size-3.5 fill-current" />
+            Assistir Rolê ({media.length}{" "}
+            {media.length === 1 ? "destaque" : "destaques"})
+          </Button>
+        )}
       </div>
 
       {/* Banner de câmera descartável (quando bloqueado) */}
@@ -272,6 +294,16 @@ export function MediaGallery({
             setActiveMedia(null);
             router.refresh();
           }}
+        />
+      )}
+
+      {storiesOpen && !isLocked && media.length > 0 && (
+        <EventStoriesModal
+          eventTitle={eventTitle}
+          eventDateLabel={eventDateLabel}
+          soundtrackUrl={soundtrackUrl}
+          media={media}
+          onClose={() => setStoriesOpen(false)}
         />
       )}
     </div>

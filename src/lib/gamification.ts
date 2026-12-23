@@ -38,6 +38,7 @@ export async function getAllPlayerCardStats(): Promise<PlayerCardStats[]> {
     { data: participantsRaw },
     { data: mediaRaw },
     { data: interactionsRaw },
+    { data: eventCommentsRaw },
     { data: quotesRaw },
     { data: challengesRaw },
     { data: awardsRaw },
@@ -50,6 +51,7 @@ export async function getAllPlayerCardStats(): Promise<PlayerCardStats[]> {
     supabase.from("event_participants").select("event_id, user_id, status"),
     supabase.from("media").select("user_id"),
     supabase.from("interactions").select("user_id"),
+    supabase.from("event_comments").select("user_id"),
     supabase.from("quotes").select("submitted_by"),
     supabase.from("event_challenges").select("user_id, status, difficulty, points"),
     supabase
@@ -82,6 +84,14 @@ export async function getAllPlayerCardStats(): Promise<PlayerCardStats[]> {
       interactionCount.set(
         i.user_id,
         (interactionCount.get(i.user_id) ?? 0) + 1
+      );
+    }
+  }
+  for (const ec of eventCommentsRaw ?? []) {
+    if (ec.user_id) {
+      interactionCount.set(
+        ec.user_id,
+        (interactionCount.get(ec.user_id) ?? 0) + 1
       );
     }
   }

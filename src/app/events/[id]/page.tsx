@@ -28,6 +28,10 @@ import {
 } from "@/components/events/EventChallenges";
 import type { CatalogChallengeItem } from "@/components/challenges/ChallengeCatalogDialog";
 import { EventExpenses } from "@/components/events/EventExpenses";
+import {
+  EventComments,
+  type EventCommentItem,
+} from "@/components/events/EventComments";
 import { MediaGallery } from "@/components/events/MediaGallery";
 import type { CustomStickerItem } from "@/app/stickers/actions";
 import {
@@ -63,6 +67,7 @@ export default async function EventDetailPage({
     { data: allCompletedRaw },
     { data: allProfilesRaw },
     { data: eventExpensesRaw },
+    { data: eventCommentsRaw },
   ] = await Promise.all([
     supabase
       .from("events")
@@ -225,6 +230,24 @@ export default async function EventDetailPage({
       )
       .eq("event_id", id)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("event_comments")
+      .select(
+        `
+        id,
+        user_id,
+        content,
+        created_at,
+        profiles:user_id (
+          id,
+          name,
+          nickname,
+          avatar_url
+        )
+      `
+      )
+      .eq("event_id", id)
+      .order("created_at", { ascending: true }),
   ]);
 
   if (!event) {
@@ -427,6 +450,23 @@ export default async function EventDetailPage({
     ...eventGuestNames.map((g) => guestKey(g)),
   ];
 
+  const eventComments: EventCommentItem[] = (eventCommentsRaw ?? []).map(
+    (row) => {
+      const prof = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
+      return {
+        id: row.id as string,
+        user_id: row.user_id as string,
+        content: row.content as string,
+        created_at: row.created_at as string,
+        profile: (prof ?? null) as ProfileSummary | null,
+      };
+    }
+  );
+
+  const eventDateLabel = isTrip
+    ? formatTripRange(event.event_date, event.end_date)
+    : formatShortDate(event.event_date);
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -543,15 +583,26 @@ export default async function EventDetailPage({
         defaultSplitKeys={defaultSplitKeys}
       />
 
-      {/* Galeria + Upload + Modal */}
+      {/* Galeria + Upload + Modal + Stories */}
       <MediaGallery
         eventId={event.id}
+        eventTitle={event.title}
+        eventDateLabel={eventDateLabel}
+        soundtrackUrl={event.soundtrack_url}
         eventType={eventType}
         revealAt={event.reveal_at}
         media={media}
         currentUserId={user.id}
         currentUserProfile={userProfile}
         stickers={(stickersRaw ?? []) as CustomStickerItem[]}
+      />
+
+      {/* Resenha do Rolê (Comentários do evento) */}
+      <EventComments
+        eventId={event.id}
+        currentUserId={user.id}
+        currentUserProfile={userProfile}
+        initialComments={eventComments}
       />
     </div>
   );
