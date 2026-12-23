@@ -29,7 +29,7 @@ export default async function ProfilePage() {
   const [{ data: profile }, allCards] = await Promise.all([
     supabase
       .from("profiles")
-      .select("name, nickname, avatar_url, created_at")
+      .select("name, nickname, avatar_url, pix_key, created_at")
       .eq("id", user.id)
       .maybeSingle(),
     getAllPlayerCardStats(),
@@ -171,7 +171,10 @@ export default async function ProfilePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ProfileForm currentNickname={nickname} />
+          <ProfileForm
+            currentNickname={nickname}
+            currentPixKey={(profile?.pix_key as string | null) ?? null}
+          />
         </CardContent>
       </Card>
     </div>

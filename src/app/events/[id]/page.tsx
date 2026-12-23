@@ -27,8 +27,10 @@ import {
   type EventChallengeItem,
 } from "@/components/events/EventChallenges";
 import type { CatalogChallengeItem } from "@/components/challenges/ChallengeCatalogDialog";
+import { EventExpenses } from "@/components/events/EventExpenses";
 import { MediaGallery } from "@/components/events/MediaGallery";
 import type { CustomStickerItem } from "@/app/stickers/actions";
+import type { EventExpenseItem, ProfileWithPix } from "@/lib/expenses";
 import { cn } from "@/lib/utils";
 
 export default async function EventDetailPage({
@@ -54,6 +56,8 @@ export default async function EventDetailPage({
     { data: eventChallengesRaw },
     { data: allCatalogRaw },
     { data: allCompletedRaw },
+    { data: allProfilesRaw },
+    { data: eventExpensesRaw },
   ] = await Promise.all([
     supabase
       .from("events")
@@ -187,6 +191,33 @@ export default async function EventDetailPage({
       `
       )
       .eq("status", "completed"),
+    supabase
+      .from("profiles")
+      .select("id, name, nickname, avatar_url, pix_key")
+      .order("nickname", { ascending: true }),
+    supabase
+      .from("event_expenses")
+      .select(
+        `
+        id,
+        event_id,
+        paid_by,
+        title,
+        amount_cents,
+        created_by,
+        created_at,
+        event_expense_splits (
+          id,
+          expense_id,
+          user_id,
+          share_cents,
+          settled,
+          settled_at
+        )
+      `
+      )
+      .eq("event_id", id)
+      .order("created_at", { ascending: false }),
   ]);
 
   if (!event) {
@@ -333,6 +364,41 @@ export default async function EventDetailPage({
     };
   });
 
+  const allProfiles: ProfileWithPix[] = (allProfilesRaw ?? []).map((p) => ({
+    id: p.id as string,
+    name: (p.name || "Membro") as string,
+    nickname: (p.nickname || p.name || "Membro") as string,
+    avatar_url: (p.avatar_url as string | null) ?? null,
+    pix_key: (p.pix_key as string | null) ?? null,
+  }));
+
+  const eventExpenses: EventExpenseItem[] = (eventExpensesRaw ?? []).map(
+    (row) => ({
+      id: row.id as string,
+      event_id: row.event_id as string,
+      paid_by: row.paid_by as string,
+      title: row.title as string,
+      amount_cents: Number(row.amount_cents),
+      created_by: row.created_by as string,
+      created_at: row.created_at as string,
+      splits: (Array.isArray(row.event_expense_splits)
+        ? row.event_expense_splits
+        : []
+      ).map((s) => ({
+        id: s.id as string,
+        expense_id: s.expense_id as string,
+        user_id: s.user_id as string,
+        share_cents: Number(s.share_cents),
+        settled: Boolean(s.settled),
+        settled_at: (s.settled_at as string | null) ?? null,
+      })),
+    })
+  );
+
+  const attendedMemberIds = participants
+    .filter((p) => p.user_id && p.status !== "flaked")
+    .map((p) => p.user_id as string);
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -437,6 +503,15 @@ export default async function EventDetailPage({
         currentUserId={user.id}
         challenges={eventChallenges}
         catalog={catalog}
+      />
+
+      {/* Racha-Conta Simplificado */}
+      <EventExpenses
+        eventId={event.id}
+        currentUserId={user.id}
+        expenses={eventExpenses}
+        profiles={allProfiles}
+        defaultSplitUserIds={attendedMemberIds}
       />
 
       {/* Galeria + Upload + Modal */}

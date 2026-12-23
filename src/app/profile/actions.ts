@@ -14,6 +14,7 @@ export async function updateNicknameAction(
   formData: FormData
 ): Promise<ProfileActionState> {
   const nickname = String(formData.get("nickname") ?? "").trim();
+  const pixKey = String(formData.get("pix_key") ?? "").trim() || null;
 
   if (!nickname || nickname.length < 2) {
     return { error: "O apelido deve ter pelo menos 2 caracteres." };
@@ -30,15 +31,17 @@ export async function updateNicknameAction(
 
   const { error } = await supabase
     .from("profiles")
-    .update({ nickname })
+    .update({ nickname, pix_key: pixKey })
     .eq("id", user.id);
 
   if (error) {
-    return { error: "Não foi possível atualizar o apelido." };
+    console.error("[updateNicknameAction] erro:", error);
+    return { error: `Não foi possível atualizar o perfil: ${error.message}` };
   }
 
   revalidatePath("/profile");
-  return { success: "Apelido atualizado com sucesso." };
+  revalidatePath("/", "layout");
+  return { success: "Perfil atualizado com sucesso." };
 }
 
 export async function updateAvatarAction(
