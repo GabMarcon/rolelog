@@ -138,7 +138,7 @@ export default async function EventDetailPage({
       .maybeSingle(),
     supabase
       .from("custom_stickers")
-      .select("id, name, url")
+      .select("id, name, url, created_by")
       .order("created_at", { ascending: false }),
     supabase
       .from("event_challenges")

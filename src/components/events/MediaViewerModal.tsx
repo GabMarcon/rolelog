@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import {
   Flame,
   Heart,
   Laugh,
+  Loader2,
   MessageCircle,
   Send,
   Skull,
+  Sticker,
+  Trash2,
   Trophy,
   X,
 } from "lucide-react";
@@ -25,7 +28,10 @@ import {
 } from "@/lib/events";
 import { cn } from "@/lib/utils";
 import { addCommentAction, toggleReactionAction } from "@/app/events/actions";
-import type { CustomStickerItem } from "@/app/stickers/actions";
+import {
+  deleteStickerAction,
+  type CustomStickerItem,
+} from "@/app/stickers/actions";
 import { StickerManagerDialog } from "@/components/stickers/StickerManagerDialog";
 
 const REACTION_META: Record<
@@ -87,38 +93,78 @@ export function MediaViewerModal({
   const [interactions, setInteractions] = useState<MediaInteractionItem[]>(
     media.interactions
   );
-  const [stickers, setStickers] = useState<CustomStickerItem[]>(initialStickers);
+  const [stickers, setStickers] =
+    useState<CustomStickerItem[]>(initialStickers);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingSticker, startDeleteTransition] = useTransition();
   const [commentText, setCommentText] = useState("");
   const [sendingComment, setSendingComment] = useState(false);
 
   const reactions = interactions.filter((i) => i.type === "reaction");
   const comments = interactions.filter((i) => i.type === "comment");
 
+  // Reações de figurinha que já existem nesta foto (agrupadas)
+  const usedStickerReactions = stickers
+    .map((sticker) => {
+      const key = `sticker:${sticker.id}`;
+      const count = reactions.filter((r) => r.content === key).length;
+      const active = reactions.some(
+        (r) => r.content === key && r.user_id === currentUserId
+      );
+      return { sticker, key, count, active };
+    })
+    .filter((entry) => entry.count > 0);
+
   const handleToggleReaction = async (key: string) => {
-    const existing = reactions.find(
+    const previous = interactions;
+    const hadSame = reactions.some(
       (r) => r.user_id === currentUserId && r.content === key
     );
 
-    if (existing) {
-      setInteractions((prev) => prev.filter((i) => i.id !== existing.id));
-    } else {
-      const optimistic: MediaInteractionItem = {
-        id: `temp-${Date.now()}-${key}`,
-        media_id: media.id,
-        user_id: currentUserId,
-        type: "reaction",
-        content: key,
-        created_at: new Date().toISOString(),
-        profile: currentUserProfile,
-      };
-      setInteractions((prev) => [...prev, optimistic]);
-    }
+    // Otimista: remove qualquer reação anterior do usuário nesta mídia (máx 1)
+    setInteractions((prev) => {
+      const withoutMyReactions = prev.filter(
+        (i) => !(i.type === "reaction" && i.user_id === currentUserId)
+      );
+      if (hadSame) return withoutMyReactions;
+      return [
+        ...withoutMyReactions,
+        {
+          id: `temp-${Date.now()}-${key}`,
+          media_id: media.id,
+          user_id: currentUserId,
+          type: "reaction",
+          content: key,
+          created_at: new Date().toISOString(),
+          profile: currentUserProfile,
+        },
+      ];
+    });
 
     const res = await toggleReactionAction(media.id, eventId, key);
     if (res.error) {
       toast.error(res.error);
-      setInteractions(media.interactions);
+      setInteractions(previous);
     }
+  };
+
+  const handleDeleteSticker = (stickerId: string) => {
+    startDeleteTransition(async () => {
+      const res = await deleteStickerAction(stickerId);
+      if (res.error) {
+        toast.error(res.error);
+        return;
+      }
+      setStickers((prev) => prev.filter((s) => s.id !== stickerId));
+      setInteractions((prev) =>
+        prev.filter(
+          (i) => !(i.type === "reaction" && i.content === `sticker:${stickerId}`)
+        )
+      );
+      setConfirmDeleteId(null);
+      toast.success("Figurinha excluída.");
+    });
   };
 
   const handleSendComment = async (e: React.FormEvent) => {
@@ -215,21 +261,22 @@ export function MediaViewerModal({
             controls
             autoPlay
             playsInline
-            className="max-h-[50dvh] w-full rounded-xl object-contain"
+            className="max-h-[48dvh] w-full rounded-xl object-contain"
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={media.url}
             alt={media.caption ?? "Mídia do rolê"}
-            className="max-h-[50dvh] w-full rounded-xl object-contain"
+            className="max-h-[48dvh] w-full rounded-xl object-contain"
           />
         )}
       </div>
 
-      {/* Reações rápidas em SVG + Figurinhas do grupo + Comentários */}
-      <div className="mx-auto flex w-full max-w-md flex-col gap-3 border-t border-zinc-800 bg-zinc-950 px-4 pt-3 pb-5">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+      {/* Reações limpas + Figurinhas usadas + Comentários */}
+      <div className="mx-auto flex w-full max-w-md flex-col gap-2.5 border-t border-zinc-800 bg-zinc-950 px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        {/* Linha principal: 5 reações padrão + botão Álbum de Figurinhas */}
+        <div className="flex items-center gap-1.5">
           {REACTION_KEYS.map((key) => {
             const { label, Icon, activeClass, iconClass } = REACTION_META[key];
             const count = reactions.filter((r) => r.content === key).length;
@@ -244,7 +291,7 @@ export function MediaViewerModal({
                 onClick={() => handleToggleReaction(key)}
                 aria-label={label}
                 className={cn(
-                  "flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all active:scale-95",
+                  "flex h-9 flex-1 items-center justify-center gap-1 rounded-xl border text-xs font-semibold transition-all active:scale-95",
                   active
                     ? activeClass
                     : "border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
@@ -259,47 +306,47 @@ export function MediaViewerModal({
             );
           })}
 
-          {stickers.map((sticker) => {
-            const key = `sticker:${sticker.id}`;
-            const count = reactions.filter((r) => r.content === key).length;
-            const active = reactions.some(
-              (r) => r.content === key && r.user_id === currentUserId
-            );
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            aria-label="Abrir álbum de figurinhas"
+            title="Figurinhas do grupo"
+            className="flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-pink-500/35 bg-pink-500/10 px-3 text-xs font-semibold text-pink-300 transition-colors hover:bg-pink-500/20"
+          >
+            <Sticker className="size-4" strokeWidth={1.75} />
+          </button>
+        </div>
 
-            return (
+        {/* Figurinhas já usadas como reação nesta foto */}
+        {usedStickerReactions.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {usedStickerReactions.map(({ sticker, key, count, active }) => (
               <button
                 key={sticker.id}
                 type="button"
                 onClick={() => handleToggleReaction(key)}
-                aria-label={sticker.name}
                 title={sticker.name}
                 className={cn(
-                  "flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-2 text-xs font-semibold transition-all active:scale-95",
+                  "flex h-8 items-center gap-1.5 rounded-full border px-2 text-xs font-semibold transition-all active:scale-95",
                   active
                     ? "border-pink-500/60 bg-pink-500/20 text-pink-200"
-                    : "border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-700"
+                    : "border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-zinc-700"
                 )}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={sticker.url}
                   alt={sticker.name}
-                  className="size-6 rounded-md object-cover"
+                  className="size-5 rounded object-contain"
                 />
-                {count > 0 && <span>{count}</span>}
+                <span>{count}</span>
               </button>
-            );
-          })}
-
-          <StickerManagerDialog
-            onStickerCreated={(newSticker) =>
-              setStickers((prev) => [newSticker, ...prev])
-            }
-          />
-        </div>
+            ))}
+          </div>
+        )}
 
         {/* Lista de comentários */}
-        <div className="max-h-36 space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-32 space-y-2 overflow-y-auto pr-1">
           {comments.length === 0 ? (
             <p className="flex items-center justify-center gap-1.5 py-2 text-xs text-zinc-500">
               <MessageCircle className="size-3.5" strokeWidth={1.75} />
@@ -328,7 +375,7 @@ export function MediaViewerModal({
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
             placeholder="Adicionar um comentário..."
-            className="rounded-xl border-zinc-800 bg-zinc-900 text-zinc-50 placeholder:text-zinc-500"
+            className="rounded-xl border-zinc-800 bg-zinc-900 text-base text-zinc-50 placeholder:text-zinc-500"
           />
           <Button
             type="submit"
@@ -339,6 +386,138 @@ export function MediaViewerModal({
           </Button>
         </form>
       </div>
+
+      {/* Álbum / Seletor de Figurinhas (Bottom Sheet z-[60]) */}
+      {pickerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-zinc-950/80 p-3 backdrop-blur-sm sm:items-center"
+        >
+          <div className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sticker className="size-4 text-pink-400" strokeWidth={1.75} />
+                <h3 className="text-sm font-bold text-zinc-50">
+                  Figurinhas do Grupo
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <StickerManagerDialog
+                  onStickerCreated={(newSticker) =>
+                    setStickers((prev) => [newSticker, ...prev])
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmDeleteId(null);
+                    setPickerOpen(false);
+                  }}
+                  aria-label="Fechar álbum de figurinhas"
+                  className="flex size-8 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100"
+                >
+                  <X className="size-4" strokeWidth={2} />
+                </button>
+              </div>
+            </div>
+
+            {stickers.length === 0 ? (
+              <p className="mt-4 rounded-xl border border-dashed border-zinc-800 bg-zinc-950/60 px-4 py-8 text-center text-xs text-zinc-400">
+                Nenhuma figurinha ainda. Toque no botão + acima para criar a
+                primeira do grupo.
+              </p>
+            ) : (
+              <div className="mt-4 grid grid-cols-4 gap-2">
+                {stickers.map((sticker) => {
+                  const key = `sticker:${sticker.id}`;
+                  const isMine = sticker.created_by === currentUserId;
+                  const active = reactions.some(
+                    (r) => r.content === key && r.user_id === currentUserId
+                  );
+                  const isConfirming = confirmDeleteId === sticker.id;
+
+                  return (
+                    <div
+                      key={sticker.id}
+                      className={cn(
+                        "relative flex flex-col items-center rounded-xl border p-2 transition-colors",
+                        active
+                          ? "border-pink-500/60 bg-pink-500/15"
+                          : "border-zinc-800 bg-zinc-950/80"
+                      )}
+                    >
+                      {isMine && !isConfirming && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setConfirmDeleteId(sticker.id);
+                          }}
+                          aria-label={`Excluir figurinha ${sticker.name}`}
+                          className="absolute top-1 right-1 z-10 flex size-5 items-center justify-center rounded-md bg-zinc-900/90 text-zinc-400 hover:text-red-400"
+                        >
+                          <Trash2 className="size-3" strokeWidth={2} />
+                        </button>
+                      )}
+
+                      {isConfirming ? (
+                        <div className="flex h-20 w-full flex-col items-center justify-center gap-1.5 text-center">
+                          <span className="text-[10px] font-semibold text-red-300">
+                            Excluir?
+                          </span>
+                          <div className="flex gap-1">
+                            <button
+                              type="button"
+                              disabled={deletingSticker}
+                              onClick={() => handleDeleteSticker(sticker.id)}
+                              className="rounded-md bg-red-600 px-2 py-1 text-[10px] font-semibold text-white"
+                            >
+                              {deletingSticker ? (
+                                <Loader2 className="size-3 animate-spin" />
+                              ) : (
+                                "Sim"
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deletingSticker}
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="rounded-md bg-zinc-800 px-2 py-1 text-[10px] text-zinc-300"
+                            >
+                              Não
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void handleToggleReaction(key);
+                            setPickerOpen(false);
+                          }}
+                          className="flex w-full flex-col items-center gap-1"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={sticker.url}
+                            alt={sticker.name}
+                            className="size-14 object-contain"
+                          />
+                          <span className="w-full truncate text-center text-[10px] font-medium text-zinc-300">
+                            {sticker.name}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

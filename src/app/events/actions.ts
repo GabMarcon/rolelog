@@ -444,30 +444,37 @@ export async function toggleReactionAction(
     return { error: "Não autenticado." };
   }
 
-  const { data: existing, error: fetchError } = await supabase
+  const { data: existingList, error: fetchError } = await supabase
     .from("interactions")
-    .select("id")
+    .select("id, content")
     .eq("media_id", mediaId)
     .eq("user_id", user.id)
-    .eq("type", "reaction")
-    .eq("content", reactionKey)
-    .maybeSingle();
+    .eq("type", "reaction");
 
   if (fetchError) {
     console.error("[toggleReactionAction] erro ao consultar reação:", fetchError);
     return { error: `Erro ao reagir: ${fetchError.message}` };
   }
 
-  if (existing) {
-    const { error } = await supabase
+  const rows = existingList ?? [];
+  const clickedSame = rows.some((r) => r.content === reactionKey);
+
+  // Remove qualquer reação anterior do usuário nesta mídia (garante máx. 1 reação por item)
+  if (rows.length > 0) {
+    const { error: delErr } = await supabase
       .from("interactions")
       .delete()
-      .eq("id", existing.id);
+      .eq("media_id", mediaId)
+      .eq("user_id", user.id)
+      .eq("type", "reaction");
 
-    if (error) {
-      console.error("[toggleReactionAction] erro ao remover reação:", error);
-      return { error: `Erro ao remover reação: ${error.message}` };
+    if (delErr) {
+      console.error("[toggleReactionAction] erro ao remover reação:", delErr);
+      return { error: `Erro ao atualizar reação: ${delErr.message}` };
     }
+  }
+
+  if (clickedSame) {
     revalidatePath(`/events/${eventId}`);
     revalidatePath("/wrapped");
     return { added: false };
