@@ -6,7 +6,7 @@
     <strong>PWA privado mobile-first para grupos de amigos registrarem rolês, viagens, mídias, pérolas, desafios, gamificação e retrospectivas.</strong>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Vers%C3%A3o-2.0.0-ec4899?style=flat-square" alt="Versão 2.0.0" />
+    <img src="https://img.shields.io/badge/Vers%C3%A3o-3.0.0-ec4899?style=flat-square" alt="Versão 3.0.0" />
     <img src="https://img.shields.io/badge/Next.js-15-09090b?style=flat-square&logo=next.js&logoColor=white" alt="Next.js" />
     <img src="https://img.shields.io/badge/TypeScript-5-09090b?style=flat-square&logo=typescript&logoColor=3178c6" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-09090b?style=flat-square&logo=tailwindcss&logoColor=38bdf8" alt="Tailwind CSS" />
@@ -18,7 +18,16 @@
 
 ---
 
-## Funcionalidades (v2.0)
+## Funcionalidades (v3.0)
+
+### Racha-Conta Simplificado e Chave Pix
+- **Divisão Automática (Membros e Convidados):** registro de despesas em centavos (`event_expenses` + `event_expense_splits`) com rateio exato entre membros e convidados (`guest_name`).
+- **Simplificação de Dívidas:** algoritmo guloso que calcula o saldo líquido e gera o menor número possível de transferências, com botão **"Copiar Pix"** (`profiles.pix_key`) e **"Marcar pago"**.
+
+### Modo Stories, Resenha do Rolê e Álbum Offline
+- **Modo Stories / Highlights:** player em tela cheia (**"Assistir Rolê"**) com barras de progresso (5s para fotos, reprodução com controle de som para vídeos), segurar para pausar e pílula da trilha sonora (oculto enquanto o Modo Câmera Descartável estiver ativo).
+- **Resenha do Rolê (`event_comments`):** seção de comentários do evento com envio otimista, notificação push e pontuação no atributo **Resenha** da Cartinha.
+- **Álbum Offline e Fila de Upload:** fila local em IndexedDB (`pending_uploads`) com sincronização automática ao voltar online e cache offline **Cache First** (`role-media-v1`, até 80 imagens) no Service Worker para fotos do Cloudflare R2.
 
 ### Rolês, Viagens e Linha do Tempo
 - **Modo Rolê e Modo Viagem:** registros diferenciados com data simples ou intervalo de ida e volta (`end_date`), local/destino, descrição, trilha sonora e tags de vibe.
@@ -105,6 +114,9 @@ Execute os scripts da pasta `supabase/` no **SQL Editor** do Supabase exatamente
 3. `supabase/v2_migration.sql` — adiciona `lat`/`lng` em `events`, cria as 8 tabelas da v2 (`custom_stickers`, `challenges`, `event_challenges`, `polls`, `poll_options`, `awards`, `award_votes`, `push_subscriptions`), insere o seed inicial de 20 desafios e configura RLS.
 4. `supabase/v2_challenges_upgrade.sql` — adiciona `archived` em `challenges` e `difficulty`, `points` e `proof_media_id` em `event_challenges`, com backfill automático.
 5. `supabase/v2_security_fix.sql` — restringe o RLS de `push_subscriptions` para que cada usuário acesse apenas os próprios registros (`auth.uid() = user_id`).
+6. `supabase/v3_expenses.sql` — adiciona `profiles.pix_key` e cria `event_expenses` e `event_expense_splits` com RLS.
+7. `supabase/v3_expenses_guests.sql` — libera suporte a convidados (`paid_by_guest_name` e `guest_name`) no Racha-Conta.
+8. `supabase/v3_comments.sql` — cria `event_comments` para a seção Resenha do Rolê com índice e RLS.
 
 ---
 

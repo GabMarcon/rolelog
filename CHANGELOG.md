@@ -5,6 +5,22 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.0.0] - 2026-12-22
+
+### Adicionado
+- **Racha-Conta Simplificado (`supabase/v3_expenses.sql` + `supabase/v3_expenses_guests.sql`):**
+  - Registro de despesas em centavos (`event_expenses` + `event_expense_splits`) com divisão igualitária exata (distribuição de centavos de resto) e suporte completo a **membros e convidados (`guest_name`)**.
+  - Algoritmo guloso de simplificação de dívidas (`calculateSettlements`) reduzindo o acerto ao número mínimo de transferências.
+  - Campo opcional **Chave Pix** (`profiles.pix_key`) no `/profile` + botão **"Copiar Pix"** e **"Marcar pago"** na aba de Acerto do evento.
+- **Modo Stories / Highlights do Rolê (`EventStoriesModal.tsx`):**
+  - Player em tela cheia com barras de progresso (5s automático para fotos, `onEnded` + controle de som para vídeos), segurar pressionado para pausar, toque lateral para avançar/voltar e pílula da trilha sonora.
+  - Botão **"Assistir Rolê"** exibido apenas quando o evento tem mídias e não está bloqueado pelo Modo Câmera Descartável.
+- **Resenha do Rolê (`supabase/v3_comments.sql` + `EventComments.tsx`):**
+  - Seção de comentários do evento (`event_comments`) com envio otimista, notificação push automática, exclusão pelo autor e pontuação integrada ao atributo **Resenha** da `PlayerCard`.
+- **Álbum Offline e Fila de Upload (`offline-queue.ts` + `public/sw.js`):**
+  - Fila local em IndexedDB (`role-offline-db` / `pending_uploads`) para salvar mídias comprimidas quando sem conexão ou falha de rede, com banner de pendências, botão **"Sincronizar agora"** e sincronização automática ao voltar online.
+  - Cache offline **Cache First com atualização em background** (`role-media-v1`, limite de 80 imagens) no Service Worker para imagens do Cloudflare R2, com registro automático do `/sw.js` no carregamento do app.
+
 ## [2.0.0] - 2026-12-22
 
 ### Adicionado
