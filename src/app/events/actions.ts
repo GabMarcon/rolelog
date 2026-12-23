@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { deleteR2Keys, extractR2KeyFromUrl } from "@/lib/r2";
 import { sendPushToGroup } from "@/lib/push";
 import type { EventType, ParticipantStatus } from "@/lib/events";
 
@@ -348,12 +349,23 @@ export async function deleteEventAction(
     return { error: "Apenas quem criou este registro pode excluí-lo." };
   }
 
+  const { data: eventMedia } = await supabase
+    .from("media")
+    .select("url")
+    .eq("event_id", eventId);
+
+  const r2Keys = (eventMedia ?? [])
+    .map((m) => extractR2KeyFromUrl(m.url as string | null))
+    .filter((k): k is string => Boolean(k));
+
   const { error } = await supabase.from("events").delete().eq("id", eventId);
 
   if (error) {
     console.error("[deleteEventAction] erro ao excluir evento:", error);
     return { error: `Erro ao excluir registro: ${error.message}` };
   }
+
+  await deleteR2Keys(r2Keys);
 
   revalidatePath("/");
   revalidatePath("/quotes");

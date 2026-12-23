@@ -382,7 +382,11 @@ export function MediaViewerModal({
             disabled={sendingComment || !commentText.trim()}
             className="shrink-0 rounded-xl bg-pink-500 text-zinc-50 hover:bg-pink-600"
           >
-            <Send className="size-4" strokeWidth={1.75} />
+            {sendingComment ? (
+              <Loader2 className="size-4 animate-spin" strokeWidth={1.75} />
+            ) : (
+              <Send className="size-4" strokeWidth={1.75} />
+            )}
           </Button>
         </form>
       </div>

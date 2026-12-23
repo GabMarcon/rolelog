@@ -47,12 +47,12 @@ src/
 - Nunca utilize emojis Unicode em botões, títulos, badges, toasts, estados vazios ou reações da interface.
 - Utilize exclusivamente ícones SVG vetoriais modernos do `lucide-react` (com `strokeWidth={1.75}` ou `2`) ou SVGs inline minimalistas e otimizados.
 
-## Versão Atual: v3.1.0 (Role — Figurinhas Inteligentes)
+## Versão Atual: v3.2.0 (Role — Polimento Mobile & Performance)
 
 PWA privado completo em produção com:
 - **Core v1.0:** Autenticação fechada via Admin API + código de convite, Rolês e Viagens, upload direto para Cloudflare R2 (WebP), Modo Câmera Descartável, reações SVG, Mural de Pérolas e Retrospectivas estilo Stories (Mensal/Trimestral/Semestral/Anual).
 - **Expansão v2.0:** Rebrand oficial para **Role** (logo do Ticket, paleta rosa/coral e BottomNav simétrica), edição e exclusão de eventos e pérolas, Foto de Perfil e Figurinhas customizadas no R2, Sistema de Desafios com catálogo, trava 1x, pontuação (10/25/50 pts) e prova em mídia, Mapa Interativo (`/map` com Leaflet + OSM + Nominatim), card Lembrança do Dia, Cartinha de Perfil gamificada (OVR + Elenco), Minigames (`/games`), Enquetes "Bora?", Oscar do Grupo (`/awards`) e Web Push Notifications nativas (`public/sw.js` + VAPID).
-- **Expansão v3.0 / v3.1:** Racha-Conta Simplificado (membros + convidados + Chave Pix), Modo Stories / Highlights do Rolê, Resenha do Rolê (`event_comments`), Fila de Upload Offline em IndexedDB + cache offline de imagens R2 (`role-media-v1`) e **Criador de Figurinhas Inteligente** (`react-easy-crop` + `@imgly/background-removal` sob demanda + Canvas 2D `512x512` WebP com borda branca e formatos Sem fundo/Circular/Quadrado).
+- **Expansão v3.0 / v3.1 / v3.2:** Racha-Conta Simplificado (membros + convidados + Chave Pix), Modo Stories / Highlights do Rolê, Resenha do Rolê (`event_comments`), Fila de Upload Offline em IndexedDB + cache offline de imagens R2 (`role-media-v1`), Criador de Figurinhas Inteligente (`react-easy-crop` + `@imgly/background-removal` + Canvas 2D), Álbum de Figurinhas + 1 reação por usuário, Monitor de Armazenamento R2/Supabase (`/api/system/storage`), limpeza automática de arquivos órfãos no R2, Safe-Area PWA (`viewportFit: "cover"`), `error.tsx` / `not-found.tsx` customizados e navegação otimizada (`loading.tsx` + `prefetch={true}`).
 
 ### Scripts SQL (`supabase/`)
 - `schema.sql` e `fix_v1.sql`: tabelas base, índices, trigger de perfis, `GRANT` e RLS.
@@ -61,3 +61,4 @@ PWA privado completo em produção com:
 - `v2_security_fix.sql`: RLS restrito por usuário (`auth.uid() = user_id`) em `push_subscriptions`.
 - `v3_expenses.sql` e `v3_expenses_guests.sql`: `profiles.pix_key`, `event_expenses` e `event_expense_splits` com suporte a membros e convidados.
 - `v3_comments.sql`: tabela `event_comments` com índice e políticas RLS.
+- `v3_storage_stats.sql`: função RPC `get_db_size_bytes()` para o monitor de armazenamento no `/profile`.

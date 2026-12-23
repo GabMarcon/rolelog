@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MessageSquare, Send, Trash2 } from "lucide-react";
+import { Loader2, MessageSquare, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -194,7 +194,11 @@ export function EventComments({
           disabled={sending || !text.trim()}
           className="shrink-0 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-zinc-50 hover:from-pink-600 hover:to-rose-600"
         >
-          <Send className="size-4" strokeWidth={1.75} />
+          {sending ? (
+            <Loader2 className="size-4 animate-spin" strokeWidth={1.75} />
+          ) : (
+            <Send className="size-4" strokeWidth={1.75} />
+          )}
         </Button>
       </form>
     </section>

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { deleteR2Keys, extractR2KeyFromUrl } from "@/lib/r2";
 
 export type ProfileActionState = {
   error?: string;
@@ -61,6 +62,12 @@ export async function updateAvatarAction(
     return { error: "URL da foto inválida." };
   }
 
+  const { data: currentProfile } = await supabase
+    .from("profiles")
+    .select("avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("profiles")
     .update({ avatar_url: trimmed })
@@ -69,6 +76,14 @@ export async function updateAvatarAction(
   if (error) {
     console.error("[updateAvatarAction] erro:", error);
     return { error: `Erro ao salvar foto de perfil: ${error.message}` };
+  }
+
+  const previousUrl = (currentProfile?.avatar_url as string | null) ?? null;
+  if (previousUrl && previousUrl !== trimmed) {
+    const oldKey = extractR2KeyFromUrl(previousUrl);
+    if (oldKey) {
+      await deleteR2Keys([oldKey]);
+    }
   }
 
   revalidatePath("/profile");

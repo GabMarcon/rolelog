@@ -5,6 +5,27 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.2.0] - 2026-12-23
+
+### Adicionado
+- **Monitor de Armazenamento do Grupo (`/api/system/storage` + `StorageUsageCard.tsx` + `supabase/v3_storage_stats.sql`):**
+  - Acompanhamento em tempo real do uso dos planos gratuitos do Cloudflare R2 (10 GB, com breakdown por fotos, vídeos e figurinhas) e do Supabase (500 MB via RPC `get_db_size_bytes`) no `/profile`.
+- **Páginas amigáveis de Erro e 404 (`src/app/error.tsx` e `src/app/not-found.tsx`):**
+  - Telas customizadas na identidade visual do Role (`zinc-950` + rosa/coral, ZERO emojis) com ações de **"Tentar novamente"** e **"Voltar para o início"**.
+- **Limpeza automática de arquivos órfãos no Cloudflare R2 (`src/lib/r2.ts`):**
+  - Exclusão de eventos (`deleteEventAction`) agora remove também todas as mídias vinculadas no bucket R2 via `DeleteObjectsCommand` / `DeleteObjectCommand`.
+  - Troca de foto de perfil (`updateAvatarAction`) remove automaticamente o avatar anterior do R2 após salvar o novo.
+
+### Melhorado
+- **Polimento Mobile & PWA:**
+  - Suporte completo a `viewportFit: "cover"` e `env(safe-area-inset-top)` / `env(safe-area-inset-bottom)` no `Header`, `BottomNav` e `<main>` para PWA instalado em iOS/Android.
+  - Todos os inputs, textareas e selects mantidos com `text-base` (16px) no mobile para evitar zoom automático no iOS Safari.
+  - Proteção contra duplo clique com `disabled` + `Loader2 animate-spin` nos formulários de envio (incluindo comentários do rolê e de mídia).
+- **Reações e Figurinhas:**
+  - Limite de 1 reação por usuário por mídia (com substituição automática ou toggle off), Álbum/Seletor de Figurinhas em bottom sheet (`z-[60]`) e exclusão da própria figurinha (Supabase + R2).
+- **Performance de Navegação:**
+  - `loading.tsx` em todas as rotas principais (incluindo `/profile`), `prefetch={true}` na `BottomNav` e queries paralelizadas com `Promise.all`.
+
 ## [3.1.0] - 2026-12-22
 
 ### Adicionado

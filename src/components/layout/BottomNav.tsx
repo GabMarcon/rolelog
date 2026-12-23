@@ -18,7 +18,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md border-t border-zinc-800 bg-zinc-950/80 backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md border-t border-zinc-800 bg-zinc-950/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
     >
       <div className="grid h-16 grid-cols-5 items-center px-1.5">
         <Link
