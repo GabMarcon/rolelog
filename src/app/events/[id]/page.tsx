@@ -30,7 +30,12 @@ import type { CatalogChallengeItem } from "@/components/challenges/ChallengeCata
 import { EventExpenses } from "@/components/events/EventExpenses";
 import { MediaGallery } from "@/components/events/MediaGallery";
 import type { CustomStickerItem } from "@/app/stickers/actions";
-import type { EventExpenseItem, ProfileWithPix } from "@/lib/expenses";
+import {
+  guestKey,
+  memberKey,
+  type EventExpenseItem,
+  type ProfileWithPix,
+} from "@/lib/expenses";
 import { cn } from "@/lib/utils";
 
 export default async function EventDetailPage({
@@ -202,6 +207,7 @@ export default async function EventDetailPage({
         id,
         event_id,
         paid_by,
+        paid_by_guest_name,
         title,
         amount_cents,
         created_by,
@@ -210,6 +216,7 @@ export default async function EventDetailPage({
           id,
           expense_id,
           user_id,
+          guest_name,
           share_cents,
           settled,
           settled_at
@@ -376,7 +383,8 @@ export default async function EventDetailPage({
     (row) => ({
       id: row.id as string,
       event_id: row.event_id as string,
-      paid_by: row.paid_by as string,
+      paid_by: (row.paid_by as string | null) ?? null,
+      paid_by_guest_name: (row.paid_by_guest_name as string | null) ?? null,
       title: row.title as string,
       amount_cents: Number(row.amount_cents),
       created_by: row.created_by as string,
@@ -387,7 +395,8 @@ export default async function EventDetailPage({
       ).map((s) => ({
         id: s.id as string,
         expense_id: s.expense_id as string,
-        user_id: s.user_id as string,
+        user_id: (s.user_id as string | null) ?? null,
+        guest_name: (s.guest_name as string | null) ?? null,
         share_cents: Number(s.share_cents),
         settled: Boolean(s.settled),
         settled_at: (s.settled_at as string | null) ?? null,
@@ -395,9 +404,28 @@ export default async function EventDetailPage({
     })
   );
 
-  const attendedMemberIds = participants
-    .filter((p) => p.user_id && p.status !== "flaked")
-    .map((p) => p.user_id as string);
+  const eventGuestNames = Array.from(
+    new Set([
+      ...participants
+        .filter((p) => !p.user_id && p.guest_name && p.status !== "flaked")
+        .map((p) => p.guest_name as string),
+      ...eventExpenses
+        .map((e) => e.paid_by_guest_name)
+        .filter((g): g is string => Boolean(g)),
+      ...eventExpenses.flatMap((e) =>
+        e.splits
+          .map((s) => s.guest_name)
+          .filter((g): g is string => Boolean(g))
+      ),
+    ])
+  );
+
+  const defaultSplitKeys = [
+    ...participants
+      .filter((p) => p.user_id && p.status !== "flaked")
+      .map((p) => memberKey(p.user_id as string)),
+    ...eventGuestNames.map((g) => guestKey(g)),
+  ];
 
   return (
     <div className="space-y-4">
@@ -511,7 +539,8 @@ export default async function EventDetailPage({
         currentUserId={user.id}
         expenses={eventExpenses}
         profiles={allProfiles}
-        defaultSplitUserIds={attendedMemberIds}
+        guestNames={eventGuestNames}
+        defaultSplitKeys={defaultSplitKeys}
       />
 
       {/* Galeria + Upload + Modal */}

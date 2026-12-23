@@ -20,8 +20,11 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getInitials } from "@/lib/events";
 import {
+  buildExpenseParticipants,
   calculateSettlements,
   formatBRL,
+  getExpensePayerKey,
+  memberKey,
   type EventExpenseItem,
   type ProfileWithPix,
 } from "@/lib/expenses";
@@ -52,29 +55,37 @@ export function EventExpenses({
   currentUserId,
   expenses,
   profiles,
-  defaultSplitUserIds,
+  guestNames,
+  defaultSplitKeys,
 }: {
   eventId: string;
   currentUserId: string;
   expenses: EventExpenseItem[];
   profiles: ProfileWithPix[];
-  defaultSplitUserIds: string[];
+  guestNames: string[];
+  defaultSplitKeys: string[];
 }) {
   const router = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [amountDisplay, setAmountDisplay] = useState("");
-  const [paidBy, setPaidBy] = useState(currentUserId);
-  const [selectedSplitIds, setSelectedSplitIds] = useState<string[]>(
-    defaultSplitUserIds.length > 0
-      ? defaultSplitUserIds
-      : profiles.map((p) => p.id)
+  const [paidByKey, setPaidByKey] = useState(memberKey(currentUserId));
+
+  const allParticipants = useMemo(
+    () => buildExpenseParticipants(profiles, guestNames),
+    [profiles, guestNames]
+  );
+
+  const [selectedSplitKeys, setSelectedSplitKeys] = useState<string[]>(
+    defaultSplitKeys.length > 0
+      ? defaultSplitKeys
+      : allParticipants.map((p) => p.key)
   );
   const [isPending, startTransition] = useTransition();
 
-  const profileMap = useMemo(
-    () => new Map(profiles.map((p) => [p.id, p])),
-    [profiles]
+  const participantMap = useMemo(
+    () => new Map(allParticipants.map((p) => [p.key, p])),
+    [allParticipants]
   );
 
   const totalCents = useMemo(
@@ -83,13 +94,13 @@ export function EventExpenses({
   );
 
   const settlements = useMemo(
-    () => calculateSettlements(expenses, profiles),
-    [expenses, profiles]
+    () => calculateSettlements(expenses, allParticipants),
+    [expenses, allParticipants]
   );
 
-  const toggleSplitMember = (uid: string) => {
-    setSelectedSplitIds((prev) =>
-      prev.includes(uid) ? prev.filter((id) => id !== uid) : [...prev, uid]
+  const toggleSplitParticipant = (key: string) => {
+    setSelectedSplitKeys((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
     );
   };
 
@@ -100,8 +111,8 @@ export function EventExpenses({
       toast.error("Preencha a descrição e um valor válido.");
       return;
     }
-    if (selectedSplitIds.length === 0) {
-      toast.error("Selecione pelo menos 1 membro para dividir.");
+    if (selectedSplitKeys.length === 0) {
+      toast.error("Selecione pelo menos 1 participante para dividir.");
       return;
     }
 
@@ -110,8 +121,8 @@ export function EventExpenses({
         eventId,
         title,
         amountCents,
-        paidBy,
-        participantIds: selectedSplitIds,
+        paidByKey,
+        participantKeys: selectedSplitKeys,
       });
 
       if (res.error) {
@@ -122,7 +133,7 @@ export function EventExpenses({
       toast.success("Gasto registrado no Racha-Conta!");
       setTitle("");
       setAmountDisplay("");
-      setPaidBy(currentUserId);
+      setPaidByKey(memberKey(currentUserId));
       setModalOpen(false);
       router.refresh();
     });
@@ -143,12 +154,12 @@ export function EventExpenses({
     }
   };
 
-  const handleSettle = (fromUserId: string, toUserId: string) => {
+  const handleSettle = (fromKey: string, toKey: string) => {
     startTransition(async () => {
       const res = await toggleSplitSettledAction({
         eventId,
-        fromUserId,
-        toUserId,
+        fromKey,
+        toKey,
       });
       if (res.error) {
         toast.error(res.error);
@@ -224,68 +235,69 @@ export function EventExpenses({
                 Tudo quitado neste rolê!
               </div>
             ) : (
-              settlements.map((transfer) => {
-                const fromName = transfer.from.nickname || transfer.from.name;
-                const toName = transfer.to.nickname || transfer.to.name;
-                return (
-                  <div
-                    key={`${transfer.from.id}-${transfer.to.id}`}
-                    className="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-100">
-                        <span className="truncate">{fromName}</span>
-                        <ArrowRight
-                          className="size-3.5 shrink-0 text-pink-400"
-                          strokeWidth={2}
-                        />
-                        <span className="truncate">{toName}</span>
-                      </div>
-                      <span className="shrink-0 font-mono text-sm font-bold text-pink-300">
-                        {formatBRL(transfer.amountCents)}
+              settlements.map((transfer) => (
+                <div
+                  key={`${transfer.from.key}-${transfer.to.key}`}
+                  className="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-zinc-100">
+                      <span className="truncate">
+                        {transfer.from.label}
+                        {transfer.from.isGuest ? " (Convidado)" : ""}
+                      </span>
+                      <ArrowRight
+                        className="size-3.5 shrink-0 text-pink-400"
+                        strokeWidth={2}
+                      />
+                      <span className="truncate">
+                        {transfer.to.label}
+                        {transfer.to.isGuest ? " (Convidado)" : ""}
                       </span>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={isPending}
-                        onClick={() =>
-                          handleCopyPix(transfer.toPixKey, toName)
-                        }
-                        className="h-8 rounded-lg border-zinc-800 bg-zinc-900 text-[11px] font-semibold text-zinc-200 hover:bg-zinc-800"
-                      >
-                        <Copy className="mr-1.5 size-3" strokeWidth={2} />
-                        Copiar Pix
-                      </Button>
-
-                      <Button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() =>
-                          handleSettle(transfer.from.id, transfer.to.id)
-                        }
-                        className="h-8 rounded-lg bg-emerald-600 text-[11px] font-semibold text-zinc-50 hover:bg-emerald-700"
-                      >
-                        <CheckCircle2
-                          className="mr-1.5 size-3"
-                          strokeWidth={2}
-                        />
-                        Marcar pago
-                      </Button>
-                    </div>
+                    <span className="shrink-0 font-mono text-sm font-bold text-pink-300">
+                      {formatBRL(transfer.amountCents)}
+                    </span>
                   </div>
-                );
-              })
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={isPending}
+                      onClick={() =>
+                        handleCopyPix(transfer.toPixKey, transfer.to.label)
+                      }
+                      className="h-8 rounded-lg border-zinc-800 bg-zinc-900 text-[11px] font-semibold text-zinc-200 hover:bg-zinc-800"
+                    >
+                      <Copy className="mr-1.5 size-3" strokeWidth={2} />
+                      Copiar Pix
+                    </Button>
+
+                    <Button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() =>
+                        handleSettle(transfer.from.key, transfer.to.key)
+                      }
+                      className="h-8 rounded-lg bg-emerald-600 text-[11px] font-semibold text-zinc-50 hover:bg-emerald-700"
+                    >
+                      <CheckCircle2 className="mr-1.5 size-3" strokeWidth={2} />
+                      Marcar pago
+                    </Button>
+                  </div>
+                </div>
+              ))
             )}
           </TabsContent>
 
           {/* Bloco Gastos */}
           <TabsContent value="expenses" className="mt-3 space-y-2">
             {expenses.map((expense) => {
-              const payer = profileMap.get(expense.paid_by);
-              const payerName = payer?.nickname || payer?.name || "Membro";
+              const pKey = getExpensePayerKey(expense);
+              const payer = participantMap.get(pKey);
+              const payerName =
+                payer?.label ?? expense.paid_by_guest_name ?? "Membro";
               const canDelete =
                 expense.created_by === currentUserId ||
                 expense.paid_by === currentUserId;
@@ -300,8 +312,9 @@ export function EventExpenses({
                       {expense.title}
                     </p>
                     <p className="mt-0.5 text-[11px] text-zinc-400">
-                      Pago por {payerName} · dividido por{" "}
-                      {expense.splits.length}
+                      Pago por {payerName}
+                      {expense.paid_by_guest_name ? " (Convidado)" : ""} ·
+                      dividido por {expense.splits.length}
                     </p>
                   </div>
 
@@ -400,39 +413,39 @@ export function EventExpenses({
                   </label>
                   <select
                     id="expense-payer"
-                    value={paidBy}
-                    onChange={(e) => setPaidBy(e.target.value)}
+                    value={paidByKey}
+                    onChange={(e) => setPaidByKey(e.target.value)}
                     className="h-9 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 text-base text-zinc-100 focus:border-pink-500 focus:outline-none"
                   >
-                    {profiles.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nickname || p.name}
+                    {allParticipants.map((p) => (
+                      <option key={p.key} value={p.key}>
+                        {p.label}
+                        {p.isGuest ? " (Convidado)" : ""}
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* Rateio */}
+              {/* Rateio (membros + convidados) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-zinc-300">
                     Quem entra no rateio?
                   </span>
                   <span className="text-[11px] text-zinc-500">
-                    {selectedSplitIds.length} selecionados
+                    {selectedSplitKeys.length} selecionados
                   </span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
-                  {profiles.map((p) => {
-                    const selected = selectedSplitIds.includes(p.id);
-                    const label = p.nickname || p.name;
+                  {allParticipants.map((p) => {
+                    const selected = selectedSplitKeys.includes(p.key);
                     return (
                       <button
-                        key={p.id}
+                        key={p.key}
                         type="button"
-                        onClick={() => toggleSplitMember(p.id)}
+                        onClick={() => toggleSplitParticipant(p.key)}
                         className={cn(
                           "flex items-center gap-1.5 rounded-full border py-1 pr-3 pl-1 text-xs font-medium transition-colors",
                           selected
@@ -441,10 +454,10 @@ export function EventExpenses({
                         )}
                       >
                         <Avatar className="size-5 border border-zinc-800">
-                          {p.avatar_url && (
+                          {p.avatarUrl && (
                             <AvatarImage
-                              src={p.avatar_url}
-                              alt={label}
+                              src={p.avatarUrl}
+                              alt={p.label}
                               className="object-cover"
                             />
                           )}
@@ -452,11 +465,14 @@ export function EventExpenses({
                             {selected ? (
                               <Check className="size-3 text-pink-300" />
                             ) : (
-                              getInitials(label)
+                              getInitials(p.label)
                             )}
                           </AvatarFallback>
                         </Avatar>
-                        <span>{label}</span>
+                        <span>
+                          {p.label}
+                          {p.isGuest ? " (Conv.)" : ""}
+                        </span>
                       </button>
                     );
                   })}

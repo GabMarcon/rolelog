@@ -2,15 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { formatBRL, splitAmountEqually } from "@/lib/expenses";
+import {
+  formatBRL,
+  memberKey,
+  parseParticipantKey,
+  splitAmountEqually,
+} from "@/lib/expenses";
 import { sendPushToGroup } from "@/lib/push";
 
 export async function createExpenseAction(payload: {
   eventId: string;
   title: string;
   amountCents: number;
-  paidBy: string;
-  participantIds: string[];
+  paidByKey: string;
+  participantKeys: string[];
 }): Promise<{ error?: string }> {
   const supabase = await createClient();
   const {
@@ -23,8 +28,9 @@ export async function createExpenseAction(payload: {
 
   const title = payload.title.trim();
   const amountCents = Math.round(Number(payload.amountCents));
-  const paidBy = payload.paidBy.trim() || user.id;
-  const splits = splitAmountEqually(amountCents, payload.participantIds);
+  const payerKey = payload.paidByKey.trim() || memberKey(user.id);
+  const payer = parseParticipantKey(payerKey);
+  const splits = splitAmountEqually(amountCents, payload.participantKeys);
 
   if (!title) {
     return { error: "Informe a descrição do gasto." };
@@ -33,14 +39,15 @@ export async function createExpenseAction(payload: {
     return { error: "Informe um valor maior que zero." };
   }
   if (splits.length === 0) {
-    return { error: "Selecione pelo menos 1 membro para o rateio." };
+    return { error: "Selecione pelo menos 1 participante para o rateio." };
   }
 
   const { data: expense, error: expErr } = await supabase
     .from("event_expenses")
     .insert({
       event_id: payload.eventId,
-      paid_by: paidBy,
+      paid_by: payer.userId,
+      paid_by_guest_name: payer.guestName,
       title,
       amount_cents: amountCents,
       created_by: user.id,
@@ -59,13 +66,18 @@ export async function createExpenseAction(payload: {
   const { error: splitErr } = await supabase
     .from("event_expense_splits")
     .insert(
-      splits.map((s) => ({
-        expense_id: expense.id,
-        user_id: s.userId,
-        share_cents: s.shareCents,
-        settled: s.userId === paidBy,
-        settled_at: s.userId === paidBy ? nowIso : null,
-      }))
+      splits.map((s) => {
+        const target = parseParticipantKey(s.key);
+        const isPayer = s.key === payerKey;
+        return {
+          expense_id: expense.id,
+          user_id: target.userId,
+          guest_name: target.guestName,
+          share_cents: s.shareCents,
+          settled: isPayer,
+          settled_at: isPayer ? nowIso : null,
+        };
+      })
     );
 
   if (splitErr) {
@@ -85,8 +97,8 @@ export async function createExpenseAction(payload: {
 
 export async function toggleSplitSettledAction(payload: {
   eventId: string;
-  fromUserId: string;
-  toUserId: string;
+  fromKey: string;
+  toKey: string;
 }): Promise<{ error?: string }> {
   const supabase = await createClient();
   const {
@@ -97,47 +109,65 @@ export async function toggleSplitSettledAction(payload: {
     return { error: "Não autenticado." };
   }
 
-  // Busca despesas do evento pagas por toUserId ou fromUserId para quitar pendências entre ambos
+  const from = parseParticipantKey(payload.fromKey);
+  const to = parseParticipantKey(payload.toKey);
+
   const { data: eventExpenses, error: fetchErr } = await supabase
     .from("event_expenses")
-    .select("id, paid_by")
-    .eq("event_id", payload.eventId)
-    .in("paid_by", [payload.toUserId, payload.fromUserId]);
+    .select("id, paid_by, paid_by_guest_name")
+    .eq("event_id", payload.eventId);
 
   if (fetchErr) {
     return { error: `Erro ao buscar despesas: ${fetchErr.message}` };
   }
 
+  const matchPayer = (
+    exp: { paid_by: string | null; paid_by_guest_name: string | null },
+    target: { userId: string | null; guestName: string | null }
+  ) =>
+    target.userId
+      ? exp.paid_by === target.userId
+      : exp.paid_by_guest_name === target.guestName;
+
   const paidByToIds = (eventExpenses ?? [])
-    .filter((e) => e.paid_by === payload.toUserId)
+    .filter((e) => matchPayer(e, to))
     .map((e) => e.id as string);
 
   const paidByFromIds = (eventExpenses ?? [])
-    .filter((e) => e.paid_by === payload.fromUserId)
+    .filter((e) => matchPayer(e, from))
     .map((e) => e.id as string);
 
   const nowIso = new Date().toISOString();
 
   if (paidByToIds.length > 0) {
-    const { error } = await supabase
+    let query = supabase
       .from("event_expense_splits")
       .update({ settled: true, settled_at: nowIso })
       .in("expense_id", paidByToIds)
-      .eq("user_id", payload.fromUserId)
       .eq("settled", false);
 
+    query = from.userId
+      ? query.eq("user_id", from.userId)
+      : query.eq("guest_name", from.guestName ?? "");
+
+    const { error } = await query;
     if (error) {
       return { error: `Erro ao quitar pagamento: ${error.message}` };
     }
   }
 
   if (paidByFromIds.length > 0) {
-    await supabase
+    let query = supabase
       .from("event_expense_splits")
       .update({ settled: true, settled_at: nowIso })
       .in("expense_id", paidByFromIds)
-      .eq("user_id", payload.toUserId)
       .eq("settled", false);
+
+    query = to.userId
+      ? query.eq("user_id", to.userId)
+      : query.eq("guest_name", to.guestName ?? "");
+
+    await query;
   }
 
   revalidatePath(`/events/${payload.eventId}`);
