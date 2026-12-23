@@ -43,7 +43,7 @@ export default function RootLayout({
       <body className="min-h-dvh overflow-x-hidden bg-zinc-950 font-sans text-zinc-50 antialiased selection:bg-pink-500/30 selection:text-pink-200">
         <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-x-hidden bg-zinc-950">
           <Header />
-          <main className="flex-1 px-4 pt-4 pb-24">{children}</main>
+          <main className="flex-1 px-4 pt-4 pb-28">{children}</main>
           <BottomNav />
         </div>
         <Toaster theme="dark" position="top-center" />

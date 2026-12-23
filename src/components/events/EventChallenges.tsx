@@ -369,7 +369,7 @@ export function EventChallenges({
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/85 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-sm space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 shadow-2xl">
+          <div className="max-h-[90dvh] w-full max-w-sm space-y-4 overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900 p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="text-base font-semibold text-zinc-50">

@@ -276,7 +276,7 @@ export function StickerManagerDialog({
           aria-modal="true"
           className="fixed inset-0 z-[60] flex items-end justify-center bg-zinc-950/90 p-3 backdrop-blur-sm sm:items-center"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-4 shadow-2xl">
+          <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900 p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl">
             {/* Cabeçalho */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">

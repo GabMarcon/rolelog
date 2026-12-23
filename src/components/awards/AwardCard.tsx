@@ -224,7 +224,7 @@ export function NewAwardDialog() {
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-5 shadow-2xl">
+          <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-900 p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-base font-semibold text-zinc-50">
                 <Trophy className="size-4 text-amber-400" strokeWidth={1.75} />
