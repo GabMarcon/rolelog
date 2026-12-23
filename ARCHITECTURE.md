@@ -47,12 +47,12 @@ src/
 - Nunca utilize emojis Unicode em botões, títulos, badges, toasts, estados vazios ou reações da interface.
 - Utilize exclusivamente ícones SVG vetoriais modernos do `lucide-react` (com `strokeWidth={1.75}` ou `2`) ou SVGs inline minimalistas e otimizados.
 
-## Versão Atual: v3.0.0 (Role — Release Oficial)
+## Versão Atual: v3.1.0 (Role — Figurinhas Inteligentes)
 
 PWA privado completo em produção com:
 - **Core v1.0:** Autenticação fechada via Admin API + código de convite, Rolês e Viagens, upload direto para Cloudflare R2 (WebP), Modo Câmera Descartável, reações SVG, Mural de Pérolas e Retrospectivas estilo Stories (Mensal/Trimestral/Semestral/Anual).
 - **Expansão v2.0:** Rebrand oficial para **Role** (logo do Ticket, paleta rosa/coral e BottomNav simétrica), edição e exclusão de eventos e pérolas, Foto de Perfil e Figurinhas customizadas no R2, Sistema de Desafios com catálogo, trava 1x, pontuação (10/25/50 pts) e prova em mídia, Mapa Interativo (`/map` com Leaflet + OSM + Nominatim), card Lembrança do Dia, Cartinha de Perfil gamificada (OVR + Elenco), Minigames (`/games`), Enquetes "Bora?", Oscar do Grupo (`/awards`) e Web Push Notifications nativas (`public/sw.js` + VAPID).
-- **Expansão v3.0:** Racha-Conta Simplificado com divisão automática em centavos, suporte a membros e convidados, algoritmo de simplificação de dívidas e Chave Pix (`profiles.pix_key`), Modo Stories / Highlights do Rolê (`EventStoriesModal`), Resenha do Rolê (`event_comments`) integrada à gamificação, Fila de Upload Offline em IndexedDB (`src/lib/offline-queue.ts`) e cache offline de imagens R2 (`role-media-v1`) no Service Worker com registro automático (`ServiceWorkerRegistrar`).
+- **Expansão v3.0 / v3.1:** Racha-Conta Simplificado (membros + convidados + Chave Pix), Modo Stories / Highlights do Rolê, Resenha do Rolê (`event_comments`), Fila de Upload Offline em IndexedDB + cache offline de imagens R2 (`role-media-v1`) e **Criador de Figurinhas Inteligente** (`react-easy-crop` + `@imgly/background-removal` sob demanda + Canvas 2D `512x512` WebP com borda branca e formatos Sem fundo/Circular/Quadrado).
 
 ### Scripts SQL (`supabase/`)
 - `schema.sql` e `fix_v1.sql`: tabelas base, índices, trigger de perfis, `GRANT` e RLS.

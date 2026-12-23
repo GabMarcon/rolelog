@@ -5,6 +5,15 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.1.0] - 2026-12-22
+
+### Adicionado
+- **Criador de Figurinhas Inteligente (`StickerManagerDialog.tsx` + `src/lib/sticker-canvas.ts`):**
+  - Enquadramento 1:1 com arrastar e zoom (`react-easy-crop`) reduzindo para `512x512` antes da IA.
+  - Remoção de fundo 100% client-side e gratuita via `@imgly/background-removal` (`model: "isnet_quint8"`, importado dinamicamente sob demanda) com feedback de progresso e fallback automático para modo Circular.
+  - Prévia em tempo real sobre fundo quadriculado escuro com seletor de formato (**Sem fundo**, **Circular** e **Quadrado**) e switch de **borda branca contínua** (~14px em Canvas 2D).
+  - Exportação em `image/webp` (`512x512`) preservando canal alpha/transparência e envio direto para o Cloudflare R2 (pasta `stickers`).
+
 ## [3.0.0] - 2026-12-22
 
 ### Adicionado

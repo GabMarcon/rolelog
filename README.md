@@ -6,7 +6,7 @@
     <strong>PWA privado mobile-first para grupos de amigos registrarem rolês, viagens, mídias, pérolas, desafios, gamificação e retrospectivas.</strong>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Vers%C3%A3o-3.0.0-ec4899?style=flat-square" alt="Versão 3.0.0" />
+    <img src="https://img.shields.io/badge/Vers%C3%A3o-3.1.0-ec4899?style=flat-square" alt="Versão 3.1.0" />
     <img src="https://img.shields.io/badge/Next.js-15-09090b?style=flat-square&logo=next.js&logoColor=white" alt="Next.js" />
     <img src="https://img.shields.io/badge/TypeScript-5-09090b?style=flat-square&logo=typescript&logoColor=3178c6" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-09090b?style=flat-square&logo=tailwindcss&logoColor=38bdf8" alt="Tailwind CSS" />
@@ -42,7 +42,7 @@
 
 ### Galeria em Nuvem, Reações e Figurinhas
 - **Upload Direto para Cloudflare R2:** geração de Presigned URLs autenticadas (`/api/upload/presign`), compressão automática de imagens para WebP no navegador, suporte a vídeos curtos (até 25MB) e barra de progresso em lote.
-- **Visualizador em Tela Cheia:** reações rápidas em SVG (sem emojis Unicode), comentários otimistas e pack de **Figurinhas Customizadas** do grupo armazenadas no R2 (`custom_stickers`).
+- **Visualizador em Tela Cheia:** reações rápidas em SVG (sem emojis Unicode), comentários otimistas e **Criador de Figurinhas Inteligente** (enquadramento com zoom via `react-easy-crop`, remoção de fundo 100% client-side com `@imgly/background-removal`, borda branca contínua e formatos Sem fundo, Circular ou Quadrado exportados em WebP `512x512` transparente).
 
 ### Mural de Pérolas (`/quotes`)
 - Feed tipográfico para eternizar frases marcantes com autor (membro ou convidado), vínculo opcional ao rolê/viagem, registro rápido via botão flutuante e edição/exclusão pelo autor do registro.
