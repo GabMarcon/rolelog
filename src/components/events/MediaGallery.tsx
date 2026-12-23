@@ -1,19 +1,31 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Camera,
+  CloudOff,
   Film,
   Hourglass,
   ImagePlus,
   Loader2,
   Lock,
   Play,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useMediaUpload } from "@/hooks/useMediaUpload";
+import {
+  prepareMediaFile,
+  uploadPreparedBlobToR2,
+  type PreparedMediaFile,
+} from "@/hooks/useMediaUpload";
+import {
+  enqueueUpload,
+  getPendingUploads,
+  removePendingUpload,
+  type PendingUploadItem,
+} from "@/lib/offline-queue";
 import {
   formatDayHeading,
   getDayKey,
@@ -26,6 +38,8 @@ import { saveEventMediaAction } from "@/app/events/actions";
 import type { CustomStickerItem } from "@/app/stickers/actions";
 import { MediaViewerModal } from "./MediaViewerModal";
 import { EventStoriesModal } from "./EventStoriesModal";
+
+type PendingPreview = PendingUploadItem & { previewUrl: string };
 
 function formatCountdown(msRemaining: number): string {
   if (msRemaining <= 0) return "00:00:00";
@@ -63,7 +77,10 @@ export function MediaGallery({
 }) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const { uploadFiles, progress, isUploading } = useMediaUpload();
+  const [isUploading, setIsUploading] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
+  const [pendingItems, setPendingItems] = useState<PendingPreview[]>([]);
   const [activeMedia, setActiveMedia] = useState<MediaItem | null>(null);
   const [storiesOpen, setStoriesOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -80,36 +97,165 @@ export function MediaGallery({
     return () => clearInterval(interval);
   }, [isLocked]);
 
+  const loadPendingFromDb = useCallback(async () => {
+    try {
+      const items = await getPendingUploads(eventId);
+      setPendingItems((prev) => {
+        prev.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+        return items.map((item) => ({
+          ...item,
+          previewUrl: URL.createObjectURL(item.blob),
+        }));
+      });
+    } catch {
+      // IndexedDB indisponível
+    }
+  }, [eventId]);
+
+  const syncPendingQueue = useCallback(async () => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) return;
+
+    const queued = await getPendingUploads(eventId).catch(() => []);
+    if (queued.length === 0) return;
+
+    setIsSyncing(true);
+    let syncedCount = 0;
+
+    try {
+      for (const item of queued) {
+        try {
+          const uploaded = await uploadPreparedBlobToR2(
+            {
+              blob: item.blob,
+              fileName: item.fileName,
+              fileType: item.fileType,
+              mediaType: item.mediaType,
+            },
+            `events/${eventId}`
+          );
+
+          const res = await saveEventMediaAction(eventId, [
+            { url: uploaded.publicUrl, type: uploaded.type },
+          ]);
+
+          if (!res.error) {
+            await removePendingUpload(item.id);
+            syncedCount++;
+          }
+        } catch {
+          // Mantém na fila se ainda falhar
+          break;
+        }
+      }
+
+      if (syncedCount > 0) {
+        toast.success(
+          syncedCount === 1
+            ? "1 mídia da fila foi sincronizada."
+            : `${syncedCount} mídias da fila foram sincronizadas.`
+        );
+        await loadPendingFromDb();
+        router.refresh();
+      }
+    } finally {
+      setIsSyncing(false);
+    }
+  }, [eventId, loadPendingFromDb, router]);
+
+  // Carrega fila pendente e escuta eventos online/offline
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setIsOnline(navigator.onLine);
+    void loadPendingFromDb();
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      void syncPendingQueue();
+    };
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, [loadPendingFromDb, syncPendingQueue]);
+
+  const saveToOfflineQueue = async (items: PreparedMediaFile[]) => {
+    for (const item of items) {
+      await enqueueUpload({
+        eventId,
+        fileName: item.fileName,
+        fileType: item.fileType,
+        mediaType: item.mediaType,
+        blob: item.blob,
+      });
+    }
+    await loadPendingFromDb();
+    toast.info(
+      "Sem conexão. Mídia salva na fila e será enviada quando a internet voltar."
+    );
+  };
+
   const handleFilesSelected = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    const uploaded = await uploadFiles(files, `events/${eventId}`);
-    e.target.value = "";
+    setIsUploading(true);
+    try {
+      const prepared: PreparedMediaFile[] = [];
+      for (const file of Array.from(files)) {
+        const item = await prepareMediaFile(file);
+        if (item) prepared.push(item);
+      }
+      e.target.value = "";
 
-    if (uploaded.length === 0) return;
+      if (prepared.length === 0) return;
 
-    const res = await saveEventMediaAction(
-      eventId,
-      uploaded.map((item) => ({
-        url: item.publicUrl,
-        type: item.type,
-      }))
-    );
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        await saveToOfflineQueue(prepared);
+        return;
+      }
 
-    if (res.error) {
-      toast.error(res.error);
-      return;
+      const uploadedList: Array<{ url: string; type: "image" | "video" }> = [];
+      const failedOffline: PreparedMediaFile[] = [];
+
+      for (const item of prepared) {
+        try {
+          const uploaded = await uploadPreparedBlobToR2(
+            item,
+            `events/${eventId}`
+          );
+          uploadedList.push({ url: uploaded.publicUrl, type: uploaded.type });
+        } catch {
+          failedOffline.push(item);
+        }
+      }
+
+      if (uploadedList.length > 0) {
+        const res = await saveEventMediaAction(eventId, uploadedList);
+        if (res.error) {
+          toast.error(res.error);
+        } else {
+          toast.success(
+            uploadedList.length === 1
+              ? "Mídia adicionada ao álbum."
+              : `${uploadedList.length} mídias adicionadas ao álbum.`
+          );
+          router.refresh();
+        }
+      }
+
+      if (failedOffline.length > 0) {
+        await saveToOfflineQueue(failedOffline);
+      }
+    } finally {
+      setIsUploading(false);
     }
-
-    toast.success(
-      uploaded.length === 1
-        ? "Mídia adicionada ao álbum."
-        : `${uploaded.length} mídias adicionadas ao álbum.`
-    );
-    router.refresh();
   };
 
   const groupedByDay = useMemo(() => {
@@ -181,7 +327,7 @@ export function MediaGallery({
 
   return (
     <div className="space-y-4">
-      {/* Botão de upload em lote */}
+      {/* Botão de upload em lote + Assistir Rolê */}
       <div className="space-y-2">
         <input
           ref={fileInputRef}
@@ -196,12 +342,12 @@ export function MediaGallery({
           type="button"
           disabled={isUploading}
           onClick={() => fileInputRef.current?.click()}
-          className="h-11 w-full rounded-2xl bg-pink-500 text-sm font-semibold text-zinc-50 hover:bg-pink-600"
+          className="h-11 w-full rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-sm font-semibold text-zinc-50 hover:from-pink-600 hover:to-rose-600"
         >
           {isUploading ? (
             <>
               <Loader2 className="mr-2 size-4 animate-spin" />
-              Enviando mídias ({progress}%)
+              Processando mídias...
             </>
           ) : (
             <>
@@ -210,15 +356,6 @@ export function MediaGallery({
             </>
           )}
         </Button>
-
-        {isUploading && (
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-            <div
-              className="h-full rounded-full bg-pink-500 transition-all duration-150"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        )}
 
         {!isLocked && media.length > 0 && (
           <Button
@@ -233,6 +370,73 @@ export function MediaGallery({
           </Button>
         )}
       </div>
+
+      {/* Banner de Fila Offline (IndexedDB) */}
+      {pendingItems.length > 0 && (
+        <div className="space-y-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <CloudOff
+                className="size-4 shrink-0 text-amber-300"
+                strokeWidth={1.75}
+              />
+              <div>
+                <p className="text-xs font-semibold text-amber-200">
+                  {pendingItems.length}{" "}
+                  {pendingItems.length === 1
+                    ? "mídia aguardando conexão"
+                    : "mídias aguardando conexão"}
+                </p>
+                <p className="text-[11px] text-amber-200/70">
+                  Salvas localmente no dispositivo.
+                </p>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              size="sm"
+              disabled={!isOnline || isSyncing}
+              onClick={() => void syncPendingQueue()}
+              className="h-8 shrink-0 rounded-xl bg-amber-500 px-2.5 text-[11px] font-semibold text-zinc-950 hover:bg-amber-400"
+            >
+              <RefreshCw
+                className={cn("mr-1 size-3", isSyncing && "animate-spin")}
+                strokeWidth={2}
+              />
+              Sincronizar agora
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1.5">
+            {pendingItems.map((item) => (
+              <div
+                key={item.id}
+                className="relative aspect-square overflow-hidden rounded-lg border border-amber-500/30 bg-zinc-900"
+              >
+                {item.mediaType === "video" ? (
+                  <video
+                    src={item.previewUrl}
+                    muted
+                    playsInline
+                    className="size-full object-cover opacity-75"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.previewUrl}
+                    alt={item.fileName}
+                    className="size-full object-cover opacity-75"
+                  />
+                )}
+                <span className="absolute inset-x-1 bottom-1 rounded bg-zinc-950/85 px-1 py-0.5 text-center text-[9px] font-semibold text-amber-300">
+                  Pendente
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Banner de câmera descartável (quando bloqueado) */}
       {isLocked && (

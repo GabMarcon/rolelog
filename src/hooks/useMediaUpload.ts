@@ -53,9 +53,16 @@ function putFileWithProgress(
   });
 }
 
-async function prepareFile(
+export type PreparedMediaFile = {
+  blob: Blob;
+  fileName: string;
+  fileType: string;
+  mediaType: "image" | "video";
+};
+
+export async function prepareMediaFile(
   file: File
-): Promise<{ blob: Blob; fileName: string; fileType: string; mediaType: "image" | "video" } | null> {
+): Promise<PreparedMediaFile | null> {
   const isImage = file.type.startsWith("image/");
   const isVideo =
     file.type === "video/mp4" ||
@@ -103,6 +110,43 @@ async function prepareFile(
   };
 }
 
+export async function uploadPreparedBlobToR2(
+  item: PreparedMediaFile,
+  folder = "events"
+): Promise<UploadedMedia> {
+  const presignRes = await fetch("/api/upload/presign", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      fileName: item.fileName,
+      fileType: item.fileType,
+      fileSize: item.blob.size,
+      folder,
+    }),
+  });
+
+  const presignData = (await presignRes.json()) as PresignResponse;
+
+  if (!presignRes.ok || !presignData.uploadUrl) {
+    throw new Error(
+      presignData.error ?? "Não foi possível autorizar o upload."
+    );
+  }
+
+  await putFileWithProgress(
+    presignData.uploadUrl,
+    item.blob,
+    item.fileType,
+    () => {}
+  );
+
+  return {
+    publicUrl: presignData.publicUrl,
+    type: item.mediaType,
+    fileName: item.fileName,
+  };
+}
+
 export function useMediaUpload() {
   const [progress, setProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
@@ -134,7 +178,7 @@ export function useMediaUpload() {
         }> = [];
 
         for (const file of fileArray) {
-          const item = await prepareFile(file);
+          const item = await prepareMediaFile(file);
           if (item) prepared.push(item);
         }
 
