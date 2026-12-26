@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Calendar,
   Camera,
   CloudOff,
   Film,
@@ -27,8 +28,6 @@ import {
   type PendingUploadItem,
 } from "@/lib/offline-queue";
 import {
-  formatDayHeading,
-  getDayKey,
   type EventType,
   type MediaItem,
   type ProfileSummary,
@@ -52,10 +51,54 @@ function formatCountdown(msRemaining: number): string {
     .join(":");
 }
 
+function getSaoPauloDateKey(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "America/Sao_Paulo",
+  }).format(new Date(iso));
+}
+
+function parseDateKeyToUtcMs(dateKey: string): number {
+  const [y, m, d] = dateKey.slice(0, 10).split("-").map(Number);
+  return Date.UTC(y, (m || 1) - 1, d || 1);
+}
+
+function buildTripDayMeta(
+  dayKey: string,
+  eventDate: string,
+  endDate: string | null
+): { title: string; tag?: "Pré-viagem" | "Pós-viagem" } {
+  const startKey = eventDate.slice(0, 10);
+  const endKey =
+    endDate && endDate.slice(0, 10) >= startKey
+      ? endDate.slice(0, 10)
+      : startKey;
+  const [yyyy, mm, dd] = dayKey.split("-");
+
+  if (dayKey >= startKey && dayKey <= endKey) {
+    const dayNumber =
+      Math.floor(
+        (parseDateKeyToUtcMs(dayKey) - parseDateKeyToUtcMs(startKey)) /
+          86_400_000
+      ) + 1;
+    return { title: `Dia ${dayNumber} · ${dd}/${mm}` };
+  }
+
+  if (dayKey < startKey) {
+    return { title: `${dd}/${mm}/${yyyy}`, tag: "Pré-viagem" };
+  }
+
+  return { title: `${dd}/${mm}/${yyyy}`, tag: "Pós-viagem" };
+}
+
 export function MediaGallery({
   eventId,
   eventTitle,
   eventDateLabel,
+  eventDate,
+  endDate,
   soundtrackUrl,
   eventType,
   revealAt,
@@ -67,6 +110,8 @@ export function MediaGallery({
   eventId: string;
   eventTitle: string;
   eventDateLabel: string;
+  eventDate: string;
+  endDate: string | null;
   soundtrackUrl: string | null;
   eventType: EventType;
   revealAt: string | null;
@@ -295,23 +340,38 @@ export function MediaGallery({
     }
   };
 
+  const isTripGallery =
+    !isLocked &&
+    (eventType === "trip" ||
+      Boolean(endDate && endDate.slice(0, 10) !== eventDate.slice(0, 10)));
+
   const groupedByDay = useMemo(() => {
-    if (eventType !== "trip") return null;
-    const map = new Map<string, { label: string; items: MediaItem[] }>();
+    if (!isTripGallery) return null;
+    const map = new Map<
+      string,
+      { title: string; tag?: "Pré-viagem" | "Pós-viagem"; items: MediaItem[] }
+    >();
     for (const item of media) {
-      const key = getDayKey(item.created_at);
+      const key = getSaoPauloDateKey(item.created_at);
       const existing = map.get(key);
       if (existing) {
         existing.items.push(item);
       } else {
+        const meta = buildTripDayMeta(key, eventDate, endDate);
         map.set(key, {
-          label: formatDayHeading(item.created_at),
+          title: meta.title,
+          tag: meta.tag,
           items: [item],
         });
       }
     }
-    return Array.from(map.entries());
-  }, [eventType, media]);
+    return Array.from(map.entries()).sort(([a], [b]) => a.localeCompare(b));
+  }, [isTripGallery, media, eventDate, endDate]);
+
+  const orderedMedia = useMemo(
+    () => (groupedByDay ? groupedByDay.flatMap(([, g]) => g.items) : media),
+    [groupedByDay, media]
+  );
 
   const renderGrid = (items: MediaItem[]) => (
     <div className="grid grid-cols-3 gap-1.5">
@@ -322,7 +382,7 @@ export function MediaGallery({
           disabled={isLocked}
           onClick={() => {
             if (isLocked) return;
-            const idx = media.findIndex((m) => m.id === item.id);
+            const idx = orderedMedia.findIndex((m) => m.id === item.id);
             if (idx >= 0) setActiveIndex(idx);
           }}
           className={cn(
@@ -541,10 +601,27 @@ export function MediaGallery({
       ) : groupedByDay ? (
         <div className="space-y-5">
           {groupedByDay.map(([dayKey, group]) => (
-            <div key={dayKey} className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                {group.label}
-              </h3>
+            <div key={dayKey} className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-zinc-800 pb-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Calendar
+                    className="size-4 shrink-0 text-pink-400"
+                    strokeWidth={1.75}
+                  />
+                  <h3 className="truncate text-sm font-semibold text-zinc-100">
+                    {group.title}
+                  </h3>
+                  {group.tag && (
+                    <span className="shrink-0 rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] font-medium text-zinc-400">
+                      {group.tag}
+                    </span>
+                  )}
+                </div>
+                <span className="shrink-0 text-xs text-zinc-400">
+                  {group.items.length}{" "}
+                  {group.items.length === 1 ? "mídia" : "mídias"}
+                </span>
+              </div>
               {renderGrid(group.items)}
             </div>
           ))}
@@ -553,9 +630,9 @@ export function MediaGallery({
         renderGrid(media)
       )}
 
-      {activeIndex !== null && media[activeIndex] && (
+      {activeIndex !== null && orderedMedia[activeIndex] && (
         <MediaViewerModal
-          mediaList={media}
+          mediaList={orderedMedia}
           activeIndex={activeIndex}
           onChangeIndex={setActiveIndex}
           eventId={eventId}

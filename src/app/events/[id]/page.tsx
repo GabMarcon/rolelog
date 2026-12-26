@@ -593,6 +593,8 @@ export default async function EventDetailPage({
         eventId={event.id}
         eventTitle={event.title}
         eventDateLabel={eventDateLabel}
+        eventDate={event.event_date}
+        endDate={event.end_date}
         soundtrackUrl={event.soundtrack_url}
         eventType={eventType}
         revealAt={event.reveal_at}

@@ -1,7 +1,7 @@
 # Regras de Negócio (Role v3.2.0)
 
 ## 1. Rolê vs. Viagem (`src/app/events/`, `src/components/events/`)
-- **Tipos:** `role` (data única `event_date`) e `trip` (intervalo `event_date` -> `end_date`, destaque visual, pin `Plane` no mapa e galeria agrupada por dia).
+- **Tipos:** `role` (data única `event_date`) e `trip` (intervalo `event_date` -> `end_date`, destaque visual, pin `Plane` no mapa e galeria agrupada visualmente por dia em `America/Sao_Paulo` com rótulo `Dia X · DD/MM` ou `DD/MM/YYYY` + `Pré-viagem`/`Pós-viagem` e swipe contínuo no `MediaViewerModal`).
 - **Participantes e Furos:** membros (`user_id`) e convidados externos (`guest_name`). Clicar em um membro em `EventParticipantsBar.tsx` alterna `attended` <-> `flaked` ("Furou").
 - **Permissões:** edição é colaborativa (qualquer membro autenticado em `/events/[id]/edit`); exclusão é restrita ao criador (`created_by === user.id`) e limpa mídias no R2 (`deleteEventAction`).
 - **Modo Câmera Descartável (`reveal_at`):** quando `reveal_at > now()`, fotos ficam com blur + contador regressivo na galeria, o botão **"Assistir Rolê"** (`EventStoriesModal.tsx`) é ocultado e as mídias não entram nos minigames até a revelação.
