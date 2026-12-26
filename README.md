@@ -73,9 +73,9 @@
 | Estilização e UI | Tailwind CSS v4, shadcn/ui, Lucide React | Interface mobile-first, tema escuro fixo (`zinc-950`) e iconografia 100% SVG |
 | Banco e Auth | Supabase (`@supabase/ssr`, `@supabase/supabase-js`) | PostgreSQL com RLS, autenticação fechada por código de convite e Admin API |
 | Storage de Mídia | Cloudflare R2 (`@aws-sdk/client-s3`, `s3-request-presigner`) | Armazenamento de fotos, vídeos, avatares e figurinhas via Presigned URLs |
-| Compressão Client | `browser-image-compression` | Conversão e otimização para WebP no navegador antes do upload |
+| Compressão e Figurinhas IA | `browser-image-compression`, `react-easy-crop`, `@imgly/background-removal` | Compressão WebP, enquadramento 1:1 e remoção de fundo client-side (Canvas 2D) |
+| Offline e PWA | IndexedDB (`src/lib/offline-queue.ts`) + Service Worker (`public/sw.js`) | Fila local de upload offline, cache de imagens R2 (`role-media-v1`) e Web Push via VAPID |
 | Mapas | `leaflet`, `react-leaflet`, OpenStreetMap (Nominatim) | Geocodificação gratuita e mapa escuro interativo dos rolês |
-| Push Notifications | `web-push` + Service Worker nativo (`public/sw.js`) | Envio gratuito de notificações PWA via VAPID |
 | Gerenciador / Deploy | `pnpm` e Vercel | Gerenciamento de pacotes e hospedagem em produção |
 
 ---
@@ -118,6 +118,7 @@ Execute os scripts da pasta `supabase/` no **SQL Editor** do Supabase exatamente
 6. `supabase/v3_expenses.sql` — adiciona `profiles.pix_key` e cria `event_expenses` e `event_expense_splits` com RLS.
 7. `supabase/v3_expenses_guests.sql` — libera suporte a convidados (`paid_by_guest_name` e `guest_name`) no Racha-Conta.
 8. `supabase/v3_comments.sql` — cria `event_comments` para a seção Resenha do Rolê com índice e RLS.
+9. `supabase/v3_storage_stats.sql` — cria a função RPC `public.get_db_size_bytes()` usada pelo Monitor de Armazenamento (`/api/system/storage`).
 
 ---
 
@@ -148,20 +149,27 @@ A aplicação ficará disponível em `http://localhost:3000`.
 
 ```text
 .
+├── docs/               # Base de conhecimento técnica sob demanda (database-and-rls, business-rules, media-pwa-and-integrations, ui-ux-and-qa)
 ├── public/
 │   ├── icons/          # Logo horizontal, ícones PNG do PWA e apple-touch-icon
-│   └── sw.js           # Service Worker para Web Push Notifications
+│   └── sw.js           # Service Worker (Web Push VAPID + cache offline role-media-v1 para R2)
 ├── src/
-│   ├── app/            # Rotas App Router (/, /login, /profile, /events, /quotes, /wrapped, /map, /games, /awards, /api)
-│   ├── components/     # Componentes por domínio (events, challenges, quotes, wrapped, map, games, polls, awards, stickers, layout, ui)
+│   ├── app/            # Rotas App Router (/, /login, /profile, /events, /quotes, /wrapped, /map, /games, /awards, /api, error.tsx, not-found.tsx, loading.tsx, manifest.ts)
+│   ├── components/     # Componentes por domínio (events, challenges, quotes, wrapped, map, games, polls, awards, stickers, profile, layout, ui)
 │   ├── hooks/          # Custom hooks client-side (useMediaUpload)
-│   ├── lib/            # Clientes Supabase/R2, gamification, wrapped, push e helpers
-│   └── middleware.ts   # Proteção de rotas autenticadas
-├── supabase/           # Scripts SQL de schema, migrations e segurança RLS
+│   ├── lib/            # Clientes Supabase/R2, expenses, gamification, wrapped, offline-queue, sticker-canvas, push e helpers
+│   └── middleware.ts   # Proteção de rotas autenticadas (liberando estáticos, /api/* e sw.js)
+├── supabase/           # Scripts SQL de schema, migrations, RPC e segurança RLS
+├── GEMINI.md           # Guia enxuto de regras, comandos e roteamento da base de conhecimento
 ├── ARCHITECTURE.md     # Diretrizes de arquitetura, Server Components e regra Zero Emojis
 └── CHANGELOG.md        # Histórico detalhado de versões (Keep a Changelog)
 ```
 
 ### Documentação Complementar
+- [GEMINI.md](./GEMINI.md)
+- [docs/database-and-rls.md](./docs/database-and-rls.md)
+- [docs/business-rules.md](./docs/business-rules.md)
+- [docs/media-pwa-and-integrations.md](./docs/media-pwa-and-integrations.md)
+- [docs/ui-ux-and-qa.md](./docs/ui-ux-and-qa.md)
 - [ARCHITECTURE.md](./ARCHITECTURE.md)
 - [CHANGELOG.md](./CHANGELOG.md)
