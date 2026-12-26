@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Copy,
   Loader2,
+  Pencil,
   Plus,
   Receipt,
   Trash2,
@@ -24,6 +25,7 @@ import {
   calculateSettlements,
   formatBRL,
   getExpensePayerKey,
+  getSplitParticipantKey,
   memberKey,
   type EventExpenseItem,
   type ProfileWithPix,
@@ -33,6 +35,7 @@ import {
   createExpenseAction,
   deleteExpenseAction,
   toggleSplitSettledAction,
+  updateExpenseAction,
 } from "@/app/events/expense-actions";
 
 function parseBRLToCents(raw: string): number {
@@ -52,6 +55,7 @@ function formatInputMask(raw: string): string {
 
 export function EventExpenses({
   eventId,
+  eventTitle,
   currentUserId,
   expenses,
   profiles,
@@ -59,6 +63,7 @@ export function EventExpenses({
   defaultSplitKeys,
 }: {
   eventId: string;
+  eventTitle: string;
   currentUserId: string;
   expenses: EventExpenseItem[];
   profiles: ProfileWithPix[];
@@ -67,6 +72,8 @@ export function EventExpenses({
 }) {
   const router = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const [title, setTitle] = useState("");
   const [amountDisplay, setAmountDisplay] = useState("");
   const [paidByKey, setPaidByKey] = useState(memberKey(currentUserId));
@@ -104,7 +111,88 @@ export function EventExpenses({
     );
   };
 
-  const handleCreate = (e: React.FormEvent) => {
+  const openCreateModal = () => {
+    setEditingExpenseId(null);
+    setTitle("");
+    setAmountDisplay("");
+    setPaidByKey(memberKey(currentUserId));
+    setSelectedSplitKeys(
+      defaultSplitKeys.length > 0
+        ? defaultSplitKeys
+        : allParticipants.map((p) => p.key)
+    );
+    setModalOpen(true);
+  };
+
+  const openEditModal = (expense: EventExpenseItem) => {
+    setEditingExpenseId(expense.id);
+    setTitle(expense.title);
+    setAmountDisplay(formatInputMask(String(expense.amount_cents)));
+    setPaidByKey(getExpensePayerKey(expense));
+    const keys = expense.splits.map((s) => getSplitParticipantKey(s));
+    setSelectedSplitKeys(
+      keys.length > 0 ? keys : allParticipants.map((p) => p.key)
+    );
+    setModalOpen(true);
+  };
+
+  const toggleAllParticipants = () => {
+    if (selectedSplitKeys.length === allParticipants.length) {
+      setSelectedSplitKeys([]);
+    } else {
+      setSelectedSplitKeys(allParticipants.map((p) => p.key));
+    }
+  };
+
+  const handleCopySummary = async () => {
+    const settledCount = expenses.reduce((acc, exp) => {
+      const pKey = getExpensePayerKey(exp);
+      return (
+        acc +
+        exp.splits.filter(
+          (s) => s.settled && getSplitParticipantKey(s) !== pKey
+        ).length
+      );
+    }, 0);
+
+    const lines: string[] = [
+      `Racha-Conta - ${eventTitle}`,
+      `Total gasto: ${formatBRL(totalCents)}`,
+      "",
+    ];
+
+    if (settlements.length === 0) {
+      lines.push("Tudo quitado neste role!");
+    } else {
+      lines.push("Acerto simplificado:");
+      for (const t of settlements) {
+        const fromLabel = `${t.from.label}${t.from.isGuest ? " (Convidado)" : ""}`;
+        const toLabel = `${t.to.label}${t.to.isGuest ? " (Convidado)" : ""}`;
+        const pixInfo = t.toPixKey ? `Pix: ${t.toPixKey}` : "Pix nao cadastrado";
+        lines.push(
+          `- ${fromLabel} -> ${toLabel}: ${formatBRL(t.amountCents)} | ${pixInfo}`
+        );
+      }
+    }
+
+    if (settledCount > 0) {
+      lines.push("");
+      lines.push(
+        `Itens ja quitados: ${settledCount} ${settledCount === 1 ? "pagamento" : "pagamentos"}`
+      );
+    }
+
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopiedSummary(true);
+      toast.success("Resumo copiado para a área de transferência");
+      setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      toast.error("Não foi possível copiar o resumo.");
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const amountCents = parseBRLToCents(amountDisplay);
     if (!title.trim() || amountCents <= 0) {
@@ -117,20 +205,34 @@ export function EventExpenses({
     }
 
     startTransition(async () => {
-      const res = await createExpenseAction({
-        eventId,
-        title,
-        amountCents,
-        paidByKey,
-        participantKeys: selectedSplitKeys,
-      });
+      const res = editingExpenseId
+        ? await updateExpenseAction({
+            expenseId: editingExpenseId,
+            eventId,
+            title,
+            amountCents,
+            paidByKey,
+            participantKeys: selectedSplitKeys,
+          })
+        : await createExpenseAction({
+            eventId,
+            title,
+            amountCents,
+            paidByKey,
+            participantKeys: selectedSplitKeys,
+          });
 
       if (res.error) {
         toast.error(res.error);
         return;
       }
 
-      toast.success("Gasto registrado no Racha-Conta!");
+      toast.success(
+        editingExpenseId
+          ? "Gasto atualizado no Racha-Conta!"
+          : "Gasto registrado no Racha-Conta!"
+      );
+      setEditingExpenseId(null);
       setTitle("");
       setAmountDisplay("");
       setPaidByKey(memberKey(currentUserId));
@@ -201,7 +303,7 @@ export function EventExpenses({
 
         <button
           type="button"
-          onClick={() => setModalOpen(true)}
+          onClick={openCreateModal}
           className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 px-3 py-1.5 text-xs font-semibold text-zinc-50 hover:from-pink-600 hover:to-rose-600"
         >
           <Plus className="size-3.5" strokeWidth={2} />
@@ -229,6 +331,25 @@ export function EventExpenses({
 
           {/* Bloco Acerto de Contas */}
           <TabsContent value="settlements" className="mt-3 space-y-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCopySummary}
+              className="h-9 w-full rounded-xl border-zinc-800 bg-zinc-950 text-xs font-semibold text-zinc-200 hover:border-pink-500/40 hover:bg-zinc-900"
+            >
+              {copiedSummary ? (
+                <>
+                  <Check className="mr-1.5 size-3.5 text-emerald-400" strokeWidth={2} />
+                  Resumo copiado
+                </>
+              ) : (
+                <>
+                  <Copy className="mr-1.5 size-3.5 text-pink-400" strokeWidth={2} />
+                  Copiar resumo
+                </>
+              )}
+            </Button>
+
             {settlements.length === 0 ? (
               <div className="flex items-center justify-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 py-4 text-xs font-semibold text-emerald-300">
                 <CheckCircle2 className="size-4" strokeWidth={2} />
@@ -324,15 +445,26 @@ export function EventExpenses({
                     </span>
 
                     {canDelete && (
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => handleDelete(expense.id)}
-                        aria-label="Excluir gasto"
-                        className="flex size-7 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10 text-red-400 hover:bg-red-500/20"
-                      >
-                        <Trash2 className="size-3.5" strokeWidth={1.75} />
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => openEditModal(expense)}
+                          aria-label="Editar gasto"
+                          className="flex size-7 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-pink-500/50 hover:text-pink-300"
+                        >
+                          <Pencil className="size-3.5" strokeWidth={1.75} />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => handleDelete(expense.id)}
+                          aria-label="Excluir gasto"
+                          className="flex size-7 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                        >
+                          <Trash2 className="size-3.5" strokeWidth={1.75} />
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -353,11 +485,14 @@ export function EventExpenses({
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-base font-semibold text-zinc-50">
                 <Receipt className="size-4 text-pink-400" strokeWidth={1.75} />
-                Adicionar gasto
+                {editingExpenseId ? "Editar gasto" : "Adicionar gasto"}
               </h3>
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
+                onClick={() => {
+                  setModalOpen(false);
+                  setEditingExpenseId(null);
+                }}
                 aria-label="Fechar"
                 className="flex size-8 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100"
               >
@@ -365,7 +500,7 @@ export function EventExpenses({
               </button>
             </div>
 
-            <form onSubmit={handleCreate} className="mt-4 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div className="space-y-1.5">
                 <label
                   htmlFor="expense-title"
@@ -429,13 +564,19 @@ export function EventExpenses({
 
               {/* Rateio (membros + convidados) */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-zinc-300">
-                    Quem entra no rateio?
+                    Quem entra no rateio? ({selectedSplitKeys.length})
                   </span>
-                  <span className="text-[11px] text-zinc-500">
-                    {selectedSplitKeys.length} selecionados
-                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleAllParticipants}
+                    className="text-xs font-semibold text-pink-400 transition-colors hover:text-pink-300"
+                  >
+                    {selectedSplitKeys.length === allParticipants.length
+                      ? "Limpar seleção"
+                      : "Selecionar todos"}
+                  </button>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">

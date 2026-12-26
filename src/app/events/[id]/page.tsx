@@ -576,6 +576,7 @@ export default async function EventDetailPage({
       {/* Racha-Conta Simplificado */}
       <EventExpenses
         eventId={event.id}
+        eventTitle={event.title}
         currentUserId={user.id}
         expenses={eventExpenses}
         profiles={allProfiles}
