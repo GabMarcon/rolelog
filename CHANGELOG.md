@@ -5,6 +5,16 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.3.1] - 2026-12-26
+
+### Adicionado
+- **Agrupamento Visual por Dia no Modo Viagem (`MediaGallery.tsx`):**
+  - Galeria de viagens agrupa mídias cronologicamente por data local (`America/Sao_Paulo`) com rótulos **`Dia X · DD/MM`**, suporte a **`Pré-viagem`** / **`Pós-viagem`**, contador de mídias e swipe contínuo entre dias no `MediaViewerModal`.
+
+### Corrigido
+- **Minigames (`QuoteQuiz.tsx` e `PhotoDateQuiz.tsx`):**
+  - Corrigido hydration mismatch (`React error #418`) em `/games` movendo o sorteio inicial (`Math.random()`) para `useEffect` após o mount.
+
 ## [3.3.0] - 2026-12-26
 
 ### Adicionado

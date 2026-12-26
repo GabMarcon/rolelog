@@ -6,7 +6,7 @@
     <strong>PWA privado mobile-first para grupos de amigos registrarem rolês, viagens, mídias, pérolas, desafios, gamificação e retrospectivas.</strong>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Vers%C3%A3o-3.1.0-ec4899?style=flat-square" alt="Versão 3.1.0" />
+    <img src="https://img.shields.io/badge/Vers%C3%A3o-3.3.1-ec4899?style=flat-square" alt="Versão 3.3.1" />
     <img src="https://img.shields.io/badge/Next.js-15-09090b?style=flat-square&logo=next.js&logoColor=white" alt="Next.js" />
     <img src="https://img.shields.io/badge/TypeScript-5-09090b?style=flat-square&logo=typescript&logoColor=3178c6" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-09090b?style=flat-square&logo=tailwindcss&logoColor=38bdf8" alt="Tailwind CSS" />
@@ -18,19 +18,19 @@
 
 ---
 
-## Funcionalidades (v3.0)
+## Funcionalidades (v3.3)
 
 ### Racha-Conta Simplificado e Chave Pix
-- **Divisão Automática (Membros e Convidados):** registro de despesas em centavos (`event_expenses` + `event_expense_splits`) com rateio exato entre membros e convidados (`guest_name`).
-- **Simplificação de Dívidas:** algoritmo guloso que calcula o saldo líquido e gera o menor número possível de transferências, com botão **"Copiar Pix"** (`profiles.pix_key`) e **"Marcar pago"**.
+- **Divisão Automática (Membros e Convidados):** registro e **edição** de despesas em centavos (`event_expenses` + `event_expense_splits`) com rateio exato entre membros e convidados (`guest_name`), todos marcados por padrão e alternância rápida **"Selecionar todos"** / **"Limpar seleção"**.
+- **Simplificação de Dívidas e Resumo:** algoritmo guloso que calcula o saldo líquido e gera o menor número possível de transferências, com botão **"Copiar Pix"** (`profiles.pix_key`), **"Marcar pago"** e **"Copiar resumo"** (texto limpo pronto para o WhatsApp).
 
 ### Modo Stories, Resenha do Rolê e Álbum Offline
-- **Modo Stories / Highlights:** player em tela cheia (**"Assistir Rolê"**) com barras de progresso (5s para fotos, reprodução com controle de som para vídeos), segurar para pausar e pílula da trilha sonora (oculto enquanto o Modo Câmera Descartável estiver ativo).
-- **Resenha do Rolê (`event_comments`):** seção de comentários do evento com envio otimista, notificação push e pontuação no atributo **Resenha** da Cartinha.
+- **Modo Stories / Highlights:** player em tela cheia (**"Assistir Rolê"**) com `object-contain`, barras de progresso (5s para fotos, reprodução com controle de som para vídeos), segurar para pausar e pílula da trilha sonora (oculto enquanto o Modo Câmera Descartável estiver ativo).
+- **Resenha do Rolê (`event_comments`):** seção de comentários do evento com envio otimista, ergonomia de teclado virtual no mobile, notificação push e pontuação no atributo **Resenha** da Cartinha.
 - **Álbum Offline e Fila de Upload:** fila local em IndexedDB (`pending_uploads`) com sincronização automática ao voltar online e cache offline **Cache First** (`role-media-v1`, até 80 imagens) no Service Worker para fotos do Cloudflare R2.
 
 ### Rolês, Viagens e Linha do Tempo
-- **Modo Rolê e Modo Viagem:** registros diferenciados com data simples ou intervalo de ida e volta (`end_date`), local/destino, descrição, trilha sonora e tags de vibe.
+- **Modo Rolê e Modo Viagem:** registros diferenciados com data simples ou intervalo de ida e volta (`end_date`), local/destino, descrição, trilha sonora, tags de vibe e **galeria agrupada visualmente por dia** (`Dia X · DD/MM` + `Pré-viagem`/`Pós-viagem`) em Viagens.
 - **Participantes, Convidados e Furos:** marcação de membros cadastrados e convidados avulsos (`guest_name`), com alternância rápida de presença (`attended` / `flaked`) e badge visual de furo.
 - **Modo Câmera Descartável:** ocultação das fotos com blur e contador regressivo ao vivo até o dia seguinte às 12:00 (UTC-3).
 - **Edição e Exclusão:** edição colaborativa de rolês e viagens (`/events/[id]/edit`) e exclusão permanente restrita ao criador com modal de confirmação.
@@ -41,8 +41,9 @@
 - **Mapa Escuro (Leaflet + CartoDB Dark Matter):** marcadores SVG diferenciando Rolês e Viagens com card flutuante contendo capa, data e link direto para o álbum.
 
 ### Galeria em Nuvem, Reações e Figurinhas
-- **Upload Direto para Cloudflare R2:** geração de Presigned URLs autenticadas (`/api/upload/presign`), compressão automática de imagens para WebP no navegador, suporte a vídeos curtos (até 25MB) e barra de progresso em lote.
-- **Visualizador em Tela Cheia:** reações rápidas em SVG (sem emojis Unicode), comentários otimistas e **Criador de Figurinhas Inteligente** (enquadramento com zoom via `react-easy-crop`, remoção de fundo 100% client-side com `@imgly/background-removal`, borda branca contínua e formatos Sem fundo, Circular ou Quadrado exportados em WebP `512x512` transparente).
+- **Upload Direto para Cloudflare R2:** geração de Presigned URLs autenticadas (`/api/upload/presign`), compressão automática de imagens para WebP no navegador, suporte a vídeos curtos (até 25MB), barra de progresso com contador explícito em lote e limpeza automática de arquivos órfãos no R2 ao excluir eventos/figurinhas ou trocar avatar.
+- **Visualizador em Tela Cheia:** navegação por **swipe horizontal e setas**, botão de **Download**, no máximo 1 reação por usuário por mídia, Álbum Seletor de Figurinhas, comentários otimistas e **Criador de Figurinhas Inteligente** (`react-easy-crop` + `@imgly/background-removal` client-side + borda branca em WebP `512x512` transparente).
+- **Monitor de Armazenamento e Ergonomia PWA:** acompanhamento em tempo real do uso gratuito do Cloudflare R2 (10 GB) e Supabase (500 MB) em `/profile`, `RefreshButton` para modo PWA standalone, `safe-area` (`viewportFit: "cover"`), telas customizadas `error.tsx`/`not-found.tsx` e `loading.tsx` em todas as rotas principais.
 
 ### Mural de Pérolas (`/quotes`)
 - Feed tipográfico para eternizar frases marcantes com autor (membro ou convidado), vínculo opcional ao rolê/viagem, registro rápido via botão flutuante e edição/exclusão pelo autor do registro.

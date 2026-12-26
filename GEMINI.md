@@ -1,7 +1,7 @@
-# GEMINI.md — Base de Conhecimento (Role v3.3.0)
+# GEMINI.md — Base de Conhecimento (Role v3.3.1)
 
 ## 1. Identidade e Stack
-- **Aplicativo:** **Role** (`v3.3.0`) — PWA mobile-first privado de diário social do grupo.
+- **Aplicativo:** **Role** (`v3.3.1`) — PWA mobile-first privado de diário social do grupo.
 - **Produção:** `https://rolelog-nine.vercel.app` (deploy via GitHub `main` -> Vercel).
 - **Stack:** Next.js 15 (App Router, `src/`), TypeScript, Tailwind CSS v4, shadcn/ui, Lucide React, `pnpm`.
 - **Backend / Dados:** Supabase (PostgreSQL + Auth + RLS via `@supabase/ssr` e `@supabase/supabase-js`).
@@ -40,3 +40,9 @@
 | Rolês, Viagens, Racha-Conta, Reações, Pérolas, Desafios, Gamificação, Bora?, Oscar, Minigames ou Wrapped | `docs/business-rules.md` | Regras de negócio, Câmera Descartável, algoritmo de dívidas em centavos, trava 1x e cálculo OVR |
 | Upload R2, Figurinhas IA, Offline/IndexedDB, Service Worker, Push VAPID, Mapas ou `.env` | `docs/media-pwa-and-integrations.md` | Presigned URLs, limpeza R2, `/api/system/storage`, pipeline de figurinhas, `public/sw.js` e variáveis de ambiente |
 | Layout mobile, `z-index`, `BottomNav`, `safe-area`, `error.tsx`/`not-found.tsx`, performance ou QA em produção | `docs/ui-ux-and-qa.md` | Design System, hierarquia de camadas, checklists mobile/4G e protocolo de QA E2E com limpeza |
+
+## 6. Protocolo de Fechamento ("Fechar o dia" / "Atualizar docs")
+- Sempre que o usuário disser **"fechar o dia"** ou **"atualizar docs"**:
+  1. Leia `git log` desde a última atualização de documentação.
+  2. Sincronize `CHANGELOG.md`, `README.md` e apenas o arquivo relevante em `docs/`, **sem alterar código-fonte**.
+  3. Faça `git commit -m "docs: atualiza changelog e documentacao"` e `git push`.
