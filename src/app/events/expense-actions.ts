@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import {
   formatBRL,
+  guestKey,
   memberKey,
   parseParticipantKey,
   splitAmountEqually,
@@ -151,7 +152,9 @@ export async function updateExpenseAction(payload: {
   const settledMap = new Map<string, string | null>();
   for (const s of oldSplits ?? []) {
     if (s.settled) {
-      const k = s.user_id ? `user:${s.user_id}` : `guest:${s.guest_name}`;
+      const k = s.user_id
+        ? memberKey(s.user_id as string)
+        : guestKey((s.guest_name as string) ?? "");
       settledMap.set(k, (s.settled_at as string | null) ?? null);
     }
   }
