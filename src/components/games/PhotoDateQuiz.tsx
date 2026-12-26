@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Camera,
   CheckCircle2,
@@ -44,14 +44,20 @@ export function PhotoDateQuiz({
   photos: PhotoQuizItem[];
   allEventLabels: string[];
 }) {
-  const [round, setRound] = useState(() =>
-    photos.length > 0 ? buildPhotoRound(photos, allEventLabels) : null
+  const [round, setRound] = useState<ReturnType<typeof buildPhotoRound> | null>(
+    null
   );
   const [selected, setSelected] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
 
-  if (!round || photos.length === 0 || allEventLabels.length < 2) {
+  useEffect(() => {
+    if (photos.length > 0 && allEventLabels.length >= 2) {
+      setRound(buildPhotoRound(photos, allEventLabels));
+    }
+  }, [photos, allEventLabels]);
+
+  if (photos.length === 0 || allEventLabels.length < 2) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 px-6 py-12 text-center">
         <Camera className="size-8 text-zinc-600" strokeWidth={1.5} />
@@ -62,6 +68,15 @@ export function PhotoDateQuiz({
           Suba fotos em pelo menos 2 rolês/viagens já revelados para desbloquear
           este minigame.
         </p>
+      </div>
+    );
+  }
+
+  if (!round) {
+    return (
+      <div className="space-y-4">
+        <div className="h-12 animate-pulse rounded-2xl bg-zinc-900/60" />
+        <div className="h-56 animate-pulse rounded-2xl bg-zinc-900/60" />
       </div>
     );
   }

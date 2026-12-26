@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Flame,
@@ -43,14 +43,20 @@ export function QuoteQuiz({
   quotes: QuoteQuizItem[];
   allAuthors: string[];
 }) {
-  const [round, setRound] = useState(() =>
-    quotes.length > 0 ? buildRound(quotes, allAuthors) : null
+  const [round, setRound] = useState<ReturnType<typeof buildRound> | null>(
+    null
   );
   const [selected, setSelected] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
 
-  if (!round || quotes.length === 0 || allAuthors.length < 2) {
+  useEffect(() => {
+    if (quotes.length > 0 && allAuthors.length >= 2) {
+      setRound(buildRound(quotes, allAuthors));
+    }
+  }, [quotes, allAuthors]);
+
+  if (quotes.length === 0 || allAuthors.length < 2) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/40 px-6 py-12 text-center">
         <Quote className="size-8 text-zinc-600" strokeWidth={1.5} />
@@ -61,6 +67,15 @@ export function QuoteQuiz({
           Registre pelo menos 1 pérola e tenha 2 ou mais autores no grupo para
           desbloquear este minigame.
         </p>
+      </div>
+    );
+  }
+
+  if (!round) {
+    return (
+      <div className="space-y-4">
+        <div className="h-12 animate-pulse rounded-2xl bg-zinc-900/60" />
+        <div className="h-44 animate-pulse rounded-2xl bg-zinc-900/60" />
       </div>
     );
   }
