@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
   Flame,
   Heart,
   Laugh,
@@ -76,20 +79,25 @@ const REACTION_META: Record<
 };
 
 export function MediaViewerModal({
-  media,
+  mediaList,
+  activeIndex,
+  onChangeIndex,
   eventId,
   currentUserId,
   currentUserProfile,
   initialStickers,
   onClose,
 }: {
-  media: MediaItem;
+  mediaList: MediaItem[];
+  activeIndex: number;
+  onChangeIndex: (index: number) => void;
   eventId: string;
   currentUserId: string;
   currentUserProfile: ProfileSummary;
   initialStickers: CustomStickerItem[];
   onClose: () => void;
 }) {
+  const media = mediaList[activeIndex] ?? mediaList[0];
   const [interactions, setInteractions] = useState<MediaInteractionItem[]>(
     media.interactions
   );
@@ -100,6 +108,77 @@ export function MediaViewerModal({
   const [deletingSticker, startDeleteTransition] = useTransition();
   const [commentText, setCommentText] = useState("");
   const [sendingComment, setSendingComment] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  useEffect(() => {
+    setInteractions(media.interactions);
+    setCommentText("");
+  }, [media.id, media.interactions]);
+
+  const hasMultiple = mediaList.length > 1;
+  const canGoPrev = activeIndex > 0;
+  const canGoNext = activeIndex < mediaList.length - 1;
+
+  const goPrev = () => {
+    if (canGoPrev) onChangeIndex(activeIndex - 1);
+  };
+
+  const goNext = () => {
+    if (canGoNext) onChangeIndex(activeIndex + 1);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartX.current = touch.clientX;
+    touchStartY.current = touch.clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+
+    const deltaX = touch.clientX - touchStartX.current;
+    const deltaY = touch.clientY - touchStartY.current;
+    touchStartX.current = null;
+    touchStartY.current = null;
+
+    if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY)) return;
+    if (deltaX < 0) {
+      goNext();
+    } else {
+      goPrev();
+    }
+  };
+
+  const handleDownload = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const res = await fetch(media.url);
+      if (!res.ok) throw new Error("Falha ao baixar arquivo.");
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const ext =
+        media.type === "video"
+          ? media.url.split(".").pop()?.split("?")[0] || "mp4"
+          : media.url.split(".").pop()?.split("?")[0] || "webp";
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `role-${media.id.slice(0, 8)}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch {
+      window.open(media.url, "_blank", "noopener,noreferrer");
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const reactions = interactions.filter((i) => i.type === "reaction");
   const comments = interactions.filter((i) => i.type === "comment");
@@ -243,20 +322,58 @@ export function MediaViewerModal({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Fechar visualizador"
-          className="flex size-9 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-zinc-50"
-        >
-          <X className="size-4" strokeWidth={2} />
-        </button>
+        <div className="flex items-center gap-2">
+          {hasMultiple && (
+            <span className="rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-zinc-300 tabular-nums">
+              {activeIndex + 1} / {mediaList.length}
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={downloading}
+            aria-label="Baixar mídia"
+            className="flex size-9 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-zinc-50 disabled:opacity-60"
+          >
+            {downloading ? (
+              <Loader2 className="size-4 animate-spin" strokeWidth={2} />
+            ) : (
+              <Download className="size-4" strokeWidth={2} />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar visualizador"
+            className="flex size-9 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-zinc-50"
+          >
+            <X className="size-4" strokeWidth={2} />
+          </button>
+        </div>
       </div>
 
-      {/* Mídia */}
-      <div className="mx-auto flex w-full max-w-md flex-1 items-center justify-center overflow-hidden bg-black px-2 py-3">
+      {/* Mídia com swipe horizontal e setas discretas */}
+      <div
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className="relative mx-auto flex w-full max-w-md flex-1 items-center justify-center overflow-hidden bg-black px-2 py-3"
+      >
+        {hasMultiple && canGoPrev && (
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Mídia anterior"
+            className="absolute left-2 z-20 flex size-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/70 text-zinc-100 backdrop-blur-sm transition-colors hover:bg-zinc-900"
+          >
+            <ChevronLeft className="size-5" strokeWidth={2} />
+          </button>
+        )}
+
         {media.type === "video" ? (
           <video
+            key={media.id}
             src={media.url}
             controls
             autoPlay
@@ -266,10 +383,22 @@ export function MediaViewerModal({
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            key={media.id}
             src={media.url}
             alt={media.caption ?? "Mídia do rolê"}
             className="max-h-[48dvh] w-full rounded-xl object-contain"
           />
+        )}
+
+        {hasMultiple && canGoNext && (
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Próxima mídia"
+            className="absolute right-2 z-20 flex size-9 items-center justify-center rounded-full border border-white/15 bg-zinc-950/70 text-zinc-100 backdrop-blur-sm transition-colors hover:bg-zinc-900"
+          >
+            <ChevronRight className="size-5" strokeWidth={2} />
+          </button>
         )}
       </div>
 

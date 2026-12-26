@@ -15,6 +15,8 @@ import {
   Sparkles,
   Trophy,
   Users,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +32,7 @@ type SlideItem = {
 export function WrappedStories({ stats }: { stats: WrappedStats }) {
   const [open, setOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [videoMuted, setVideoMuted] = useState(true);
 
   const hasAnyData =
     stats.summary.totalRoles > 0 ||
@@ -307,22 +310,39 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
             <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-pink-300">
               A Mídia do Período
             </p>
-            <div className="mt-4 w-full overflow-hidden rounded-2xl border border-white/15 bg-black">
+            <div className="relative mt-4 flex w-full items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-black/40">
               {stats.photoOfPeriod.type === "video" ? (
-                <video
-                  src={stats.photoOfPeriod.url}
-                  muted
-                  autoPlay
-                  loop
-                  playsInline
-                  className="max-h-72 w-full object-cover"
-                />
+                <>
+                  <video
+                    src={stats.photoOfPeriod.url}
+                    muted={videoMuted}
+                    autoPlay
+                    loop
+                    playsInline
+                    className="max-h-[58dvh] w-full object-contain"
+                  />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setVideoMuted((m) => !m);
+                    }}
+                    aria-label={videoMuted ? "Ativar som" : "Silenciar vídeo"}
+                    className="absolute right-2.5 bottom-2.5 z-30 flex size-9 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+                  >
+                    {videoMuted ? (
+                      <VolumeX className="size-4" strokeWidth={2} />
+                    ) : (
+                      <Volume2 className="size-4" strokeWidth={2} />
+                    )}
+                  </button>
+                </>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={stats.photoOfPeriod.url}
                   alt={stats.photoOfPeriod.eventTitle}
-                  className="max-h-72 w-full object-cover"
+                  className="max-h-[58dvh] w-full object-contain"
                 />
               )}
             </div>

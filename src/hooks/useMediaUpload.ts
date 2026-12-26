@@ -112,7 +112,8 @@ export async function prepareMediaFile(
 
 export async function uploadPreparedBlobToR2(
   item: PreparedMediaFile,
-  folder = "events"
+  folder = "events",
+  onProgress?: (loaded: number, total: number) => void
 ): Promise<UploadedMedia> {
   const presignRes = await fetch("/api/upload/presign", {
     method: "POST",
@@ -137,7 +138,7 @@ export async function uploadPreparedBlobToR2(
     presignData.uploadUrl,
     item.blob,
     item.fileType,
-    () => {}
+    onProgress ?? (() => {})
   );
 
   return {

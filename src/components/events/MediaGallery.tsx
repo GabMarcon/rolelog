@@ -78,10 +78,16 @@ export function MediaGallery({
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{
+    phase: "preparing" | "uploading";
+    current: number;
+    total: number;
+    percent: number;
+  } | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
   const [pendingItems, setPendingItems] = useState<PendingPreview[]>([]);
-  const [activeMedia, setActiveMedia] = useState<MediaItem | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [storiesOpen, setStoriesOpen] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -205,11 +211,24 @@ export function MediaGallery({
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
+    const fileList = Array.from(files);
     setIsUploading(true);
+    setUploadProgress({
+      phase: "preparing",
+      current: 1,
+      total: fileList.length,
+      percent: 0,
+    });
     try {
       const prepared: PreparedMediaFile[] = [];
-      for (const file of Array.from(files)) {
-        const item = await prepareMediaFile(file);
+      for (let i = 0; i < fileList.length; i++) {
+        setUploadProgress({
+          phase: "preparing",
+          current: i + 1,
+          total: fileList.length,
+          percent: Math.round(((i + 1) / fileList.length) * 20),
+        });
+        const item = await prepareMediaFile(fileList[i]);
         if (item) prepared.push(item);
       }
       e.target.value = "";
@@ -224,11 +243,28 @@ export function MediaGallery({
       const uploadedList: Array<{ url: string; type: "image" | "video" }> = [];
       const failedOffline: PreparedMediaFile[] = [];
 
-      for (const item of prepared) {
+      for (let i = 0; i < prepared.length; i++) {
+        const item = prepared[i];
+        setUploadProgress({
+          phase: "uploading",
+          current: i + 1,
+          total: prepared.length,
+          percent: Math.round(20 + (i / prepared.length) * 80),
+        });
         try {
           const uploaded = await uploadPreparedBlobToR2(
             item,
-            `events/${eventId}`
+            `events/${eventId}`,
+            (loaded, total) => {
+              const fileFrac = total > 0 ? loaded / total : 1;
+              const overall = 20 + ((i + fileFrac) / prepared.length) * 80;
+              setUploadProgress({
+                phase: "uploading",
+                current: i + 1,
+                total: prepared.length,
+                percent: Math.min(100, Math.round(overall)),
+              });
+            }
           );
           uploadedList.push({ url: uploaded.publicUrl, type: uploaded.type });
         } catch {
@@ -255,6 +291,7 @@ export function MediaGallery({
       }
     } finally {
       setIsUploading(false);
+      setUploadProgress(null);
     }
   };
 
@@ -283,7 +320,11 @@ export function MediaGallery({
           key={item.id}
           type="button"
           disabled={isLocked}
-          onClick={() => !isLocked && setActiveMedia(item)}
+          onClick={() => {
+            if (isLocked) return;
+            const idx = media.findIndex((m) => m.id === item.id);
+            if (idx >= 0) setActiveIndex(idx);
+          }}
           className={cn(
             "group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900",
             !isLocked && "cursor-pointer"
@@ -347,7 +388,11 @@ export function MediaGallery({
           {isUploading ? (
             <>
               <Loader2 className="mr-2 size-4 animate-spin" />
-              Processando mídias...
+              {uploadProgress
+                ? uploadProgress.phase === "preparing"
+                  ? `Preparando ${uploadProgress.current} de ${uploadProgress.total}...`
+                  : `Enviando ${uploadProgress.current} de ${uploadProgress.total}...`
+                : "Processando mídias..."}
             </>
           ) : (
             <>
@@ -356,6 +401,27 @@ export function MediaGallery({
             </>
           )}
         </Button>
+
+        {isUploading && uploadProgress && (
+          <div className="space-y-1.5 rounded-xl border border-zinc-800 bg-zinc-900/70 px-3 py-2.5">
+            <div className="flex items-center justify-between text-xs text-zinc-300">
+              <span>
+                {uploadProgress.phase === "preparing"
+                  ? `Preparando ${uploadProgress.current} de ${uploadProgress.total}...`
+                  : `Enviando ${uploadProgress.current} de ${uploadProgress.total}...`}
+              </span>
+              <span className="font-mono text-pink-400">
+                {uploadProgress.percent}%
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-pink-500 to-rose-500 transition-[width] duration-150"
+                style={{ width: `${uploadProgress.percent}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         {!isLocked && media.length > 0 && (
           <Button
@@ -487,15 +553,17 @@ export function MediaGallery({
         renderGrid(media)
       )}
 
-      {activeMedia && (
+      {activeIndex !== null && media[activeIndex] && (
         <MediaViewerModal
-          media={activeMedia}
+          mediaList={media}
+          activeIndex={activeIndex}
+          onChangeIndex={setActiveIndex}
           eventId={eventId}
           currentUserId={currentUserId}
           currentUserProfile={currentUserProfile}
           initialStickers={stickers}
           onClose={() => {
-            setActiveMedia(null);
+            setActiveIndex(null);
             router.refresh();
           }}
         />
