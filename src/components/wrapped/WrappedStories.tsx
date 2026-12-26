@@ -458,7 +458,7 @@ export function WrappedStories({ stats }: { stats: WrappedStats }) {
     }
 
     return list;
-  }, [stats]);
+  }, [stats, videoMuted]);
 
   const goNext = () => {
     if (currentIndex < slides.length - 1) {
