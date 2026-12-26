@@ -22,6 +22,7 @@ import {
 } from "@/lib/events";
 import { EventParticipantsBar } from "@/components/events/EventParticipantsBar";
 import { EventHeaderActions } from "@/components/events/EventHeaderActions";
+import { RefreshButton } from "@/components/ui/RefreshButton";
 import {
   EventChallenges,
   type EventChallengeItem,
@@ -478,11 +479,14 @@ export default async function EventDetailPage({
           Voltar ao feed
         </Link>
 
-        <EventHeaderActions
-          eventId={event.id}
-          eventTitle={event.title}
-          isCreator={event.created_by === user.id}
-        />
+        <div className="flex items-center gap-1.5">
+          <RefreshButton label="Atualizar evento" />
+          <EventHeaderActions
+            eventId={event.id}
+            eventTitle={event.title}
+            isCreator={event.created_by === user.id}
+          />
+        </div>
       </div>
 
       {/* Cabeçalho do evento */}

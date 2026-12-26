@@ -9,6 +9,7 @@ import {
   type ProfileSummary,
 } from "@/lib/events";
 import { NewQuoteDialog } from "@/components/quotes/NewQuoteDialog";
+import { RefreshButton } from "@/components/ui/RefreshButton";
 import { EditQuoteDialog } from "@/components/quotes/EditQuoteDialog";
 
 export default async function QuotesPage() {
@@ -92,13 +93,16 @@ export default async function QuotesPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-zinc-50">
-          Mural de Pérolas
-        </h1>
-        <p className="text-sm text-zinc-400">
-          Frases históricas que não podem cair no esquecimento.
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-zinc-50">
+            Mural de Pérolas
+          </h1>
+          <p className="text-sm text-zinc-400">
+            Frases históricas que não podem cair no esquecimento.
+          </p>
+        </div>
+        <RefreshButton label="Atualizar pérolas" />
       </div>
 
       {quotes.length === 0 ? (

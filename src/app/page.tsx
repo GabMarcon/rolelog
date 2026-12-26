@@ -9,6 +9,7 @@ import {
   BoraSection,
   type OpenPollData,
 } from "@/components/polls/BoraSection";
+import { RefreshButton } from "@/components/ui/RefreshButton";
 import type { EventCardData, ProfileSummary } from "@/lib/events";
 
 function findOnThisDayMemory(events: EventCardData[]): OnThisDayMemory | null {
@@ -181,6 +182,10 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-lg font-bold tracking-tight text-zinc-50">Feed</h1>
+        <RefreshButton label="Atualizar feed" />
+      </div>
       <BoraSection openPolls={openPolls} currentUserId={user.id} />
       {memory && <OnThisDayCard memory={memory} />}
       <EventFeed events={events} />

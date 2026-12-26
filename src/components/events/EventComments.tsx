@@ -186,8 +186,14 @@ export function EventComments({
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onFocus={(e) => {
+            const el = e.currentTarget;
+            setTimeout(() => {
+              el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 250);
+          }}
           placeholder="Mandar uma resenha sobre o rolê..."
-          className="rounded-xl border-zinc-800 bg-zinc-950 text-base text-zinc-50 placeholder:text-zinc-500"
+          className="scroll-mb-28 rounded-xl border-zinc-800 bg-zinc-950 text-base text-zinc-50 placeholder:text-zinc-500"
         />
         <Button
           type="submit"

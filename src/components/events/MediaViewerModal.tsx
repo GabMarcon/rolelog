@@ -295,7 +295,7 @@ export function MediaViewerModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex flex-col bg-zinc-950/95 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-zinc-950/95 backdrop-blur-md"
     >
       {/* Topo */}
       <div className="mx-auto flex w-full max-w-md items-center justify-between border-b border-zinc-800 px-4 py-3">
@@ -503,8 +503,14 @@ export function MediaViewerModal({
           <Input
             value={commentText}
             onChange={(e) => setCommentText(e.target.value)}
+            onFocus={(e) => {
+              const el = e.currentTarget;
+              setTimeout(() => {
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+              }, 250);
+            }}
             placeholder="Adicionar um comentário..."
-            className="rounded-xl border-zinc-800 bg-zinc-900 text-base text-zinc-50 placeholder:text-zinc-500"
+            className="scroll-mb-24 rounded-xl border-zinc-800 bg-zinc-900 text-base text-zinc-50 placeholder:text-zinc-500"
           />
           <Button
             type="submit"

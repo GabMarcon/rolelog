@@ -1,7 +1,7 @@
-# GEMINI.md — Base de Conhecimento (Role v3.2.0)
+# GEMINI.md — Base de Conhecimento (Role v3.3.0)
 
 ## 1. Identidade e Stack
-- **Aplicativo:** **Role** (`v3.2.0`) — PWA mobile-first privado de diário social do grupo.
+- **Aplicativo:** **Role** (`v3.3.0`) — PWA mobile-first privado de diário social do grupo.
 - **Produção:** `https://rolelog-nine.vercel.app` (deploy via GitHub `main` -> Vercel).
 - **Stack:** Next.js 15 (App Router, `src/`), TypeScript, Tailwind CSS v4, shadcn/ui, Lucide React, `pnpm`.
 - **Backend / Dados:** Supabase (PostgreSQL + Auth + RLS via `@supabase/ssr` e `@supabase/supabase-js`).

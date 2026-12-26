@@ -5,6 +5,27 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.3.0] - 2026-12-26
+
+### Adicionado
+- **Navegação por Swipe e Download no Visualizador (`MediaViewerModal.tsx`):**
+  - Suporte a gesto horizontal (swipe) e setas discretas (`ChevronLeft`/`ChevronRight`) com indicador `X / Y` para navegar entre fotos e vídeos sem fechar o modal, sincronizando legenda, reações e comentários.
+  - Botão de **Download** (`fetch` -> `blob` -> `<a download>` com fallback e `Loader2`) para salvar mídias originais no celular.
+- **Edição de Gastos e Resumo pro WhatsApp no Racha-Conta (`expense-actions.ts` + `EventExpenses.tsx`):**
+  - Server Action `updateExpenseAction` (restrita ao criador ou pagador) recalculando splits em centavos com precisão e preservando pagamentos já quitados.
+  - Botão **"Copiar resumo"** na aba **Acerto** gerando texto limpo (sem emojis) com total gasto, transferências simplificadas e chaves Pix.
+  - Seleção rápida no rateio: todos os participantes marcados por padrão + alternância **"Limpar seleção"** / **"Selecionar todos"**.
+- **Ergonomia PWA (`RefreshButton.tsx`):**
+  - Botão discreto de atualização (`useRouter().refresh()` + `RefreshCw`) no cabeçalho do Feed (`/`), Página do Evento (`/events/[id]`) e Mural de Pérolas (`/quotes`) para uso em modo PWA standalone.
+
+### Melhorado
+- **Mídia no Wrapped e Stories (`WrappedStories.tsx`):**
+  - Slide "A Mídia do Período" atualizado para `object-contain` (`max-h-[58dvh] bg-black/40`) sem cortar vídeos verticais ou fotos horizontais, com botão discreto de som/mudo (`Volume2`/`VolumeX`).
+- **Progresso de Upload Múltiplo (`MediaGallery.tsx` + `useMediaUpload.ts`):**
+  - Barra de progresso em tempo real e contador explícito (*"Preparando X de Y..."* / *"Enviando X de Y..."*) com botão travado durante o envio.
+- **Teclado Virtual nos Comentários (`EventComments.tsx` + `MediaViewerModal.tsx`):**
+  - `scrollIntoView` suave ao focar o campo de comentário + `scroll-margin-bottom` e `h-[100dvh]` no modal de mídia.
+
 ## [3.2.0] - 2026-12-23
 
 ### Adicionado
