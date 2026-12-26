@@ -43,6 +43,6 @@
 
 ## 6. Protocolo de Fechamento ("Fechar o dia" / "Atualizar docs")
 - Sempre que o usuário disser **"fechar o dia"** ou **"atualizar docs"**:
-  1. Leia `git log` desde a última atualização de documentação.
-  2. Sincronize `CHANGELOG.md`, `README.md` e apenas o arquivo relevante em `docs/`, **sem alterar código-fonte**.
-  3. Faça `git commit -m "docs: atualiza changelog e documentacao"` e `git push`.
+  1. Leia `git log` desde a última tag / última atualização de documentação (**sem alterar código-fonte**).
+  2. Se houve commits de código desde a última tag, aplique **SemVer** (`feat:` -> minor `X.Y+1.0`; `fix:`/`perf:` -> patch `X.Y.Z+1`), atualize `package.json`, `CHANGELOG.md`, `README.md` e apenas o arquivo relevante em `docs/`, faça `git commit -m "chore(release): vX.Y.Z"`, crie a tag anotada `git tag -fa vX.Y.Z -m "Role vX.Y.Z"` e envie com `git push origin main` e `git push origin vX.Y.Z`.
+  3. Se houve apenas docs/ajustes sem código, sincronize os docs, faça `git commit -m "docs: atualiza changelog e documentacao"` e `git push origin main`.
