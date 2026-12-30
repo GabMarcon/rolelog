@@ -225,7 +225,8 @@ export default async function EventDetailPage({
           guest_name,
           share_cents,
           settled,
-          settled_at
+          settled_at,
+          last_reminded_at
         )
       `
       )
@@ -424,6 +425,7 @@ export default async function EventDetailPage({
         share_cents: Number(s.share_cents),
         settled: Boolean(s.settled),
         settled_at: (s.settled_at as string | null) ?? null,
+        last_reminded_at: (s.last_reminded_at as string | null) ?? null,
       })),
     })
   );

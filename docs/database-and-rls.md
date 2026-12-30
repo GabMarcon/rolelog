@@ -11,7 +11,7 @@
 | `interactions` | Reações SVG, figurinhas e comentários de mídia | `media_id`, `user_id`, `type` (`reaction` \| `comment`), `content` (`fire`, `heart`, `sticker:<id>`, texto) |
 | `event_comments` | Resenha do Rolê (comentários do evento) | `event_id`, `user_id`, `content`, `created_at` |
 | `event_expenses` | Despesas do Racha-Conta | `event_id`, `paid_by` (nullable), `paid_by_guest_name` (nullable), `title`, `amount_cents` (> 0), `created_by` |
-| `event_expense_splits` | Rateio por membro ou convidado | `expense_id`, `user_id` (nullable), `guest_name` (nullable), `share_cents` (>= 0), `settled`, `settled_at` |
+| `event_expense_splits` | Rateio por membro ou convidado | `expense_id`, `user_id` (nullable), `guest_name` (nullable), `share_cents` (>= 0), `settled`, `settled_at`, `last_reminded_at` |
 | `quotes` | Mural de Pérolas | `content`, `author_id` (nullable), `author_guest_name` (nullable), `event_id` (nullable), `created_by` |
 | `custom_stickers` | Figurinhas customizadas do grupo | `name`, `url`, `created_by`, `created_at` |
 | `challenges` | Catálogo de desafios (20 seeds oficiais) | `title`, `difficulty` (`easy` \| `medium` \| `hard`), `archived` (soft-delete), `created_by` (nullable = oficial) |
@@ -31,6 +31,7 @@ Executar no SQL Editor do Supabase nesta ordem exata para ambientes novos:
 7. `supabase/v3_expenses_guests.sql` — adiciona suporte a convidados (`paid_by_guest_name`, `guest_name`) no Racha-Conta.
 8. `supabase/v3_comments.sql` — cria `event_comments` com índice e RLS.
 9. `supabase/v3_storage_stats.sql` — cria função RPC `public.get_db_size_bytes()` (`security definer`, `grant execute to authenticated`) usada por `src/app/api/system/storage/route.ts`.
+10. `supabase/v3_debt_reminders.sql` — adiciona coluna `last_reminded_at timestamptz` em `event_expense_splits` para trava anti-spam de 24h em `sendDebtReminderAction`.
 
 ## 3. Padrões de RLS, Cascade e Auth
 - **Todas** as tabelas em `public` têm `rowsecurity = true` com políticas explícitas para `authenticated` (`auth.uid() IS NOT NULL`).

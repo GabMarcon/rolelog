@@ -13,6 +13,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getAllPlayerCardStats } from "@/lib/gamification";
 import { PlayerCard } from "@/components/profile/PlayerCard";
 import { StorageUsageCard } from "@/components/profile/StorageUsageCard";
+import { PendingDebtsSection } from "@/components/expenses/PendingDebtsSection";
+import { getUserPendingDebts } from "@/lib/pending-debts";
 import { ProfileForm } from "./ProfileForm";
 import { AvatarUploader } from "./AvatarUploader";
 import { PushToggle } from "./PushToggle";
@@ -27,13 +29,14 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
-  const [{ data: profile }, allCards] = await Promise.all([
+  const [{ data: profile }, allCards, pendingDebts] = await Promise.all([
     supabase
       .from("profiles")
       .select("name, nickname, avatar_url, pix_key, created_at")
       .eq("id", user.id)
       .maybeSingle(),
     getAllPlayerCardStats(),
+    getUserPendingDebts(user.id),
   ]);
 
   const myCard = allCards.find((c) => c.userId === user.id) ?? null;
@@ -159,6 +162,8 @@ export default async function ProfilePage() {
           </div>
         </CardContent>
       </Card>
+
+      <PendingDebtsSection summary={pendingDebts} variant="profile" />
 
       <PushToggle />
 

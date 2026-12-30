@@ -5,6 +5,20 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [3.4.0] - 2026-12-30
+
+### Adicionado
+- **Central de Contas Pendentes (`PendingDebtsSection.tsx` + `src/lib/pending-debts.ts`):**
+  - Card compacto no topo do Feed (`/`) exibido apenas quando o usuário possui pendências no Racha-Conta, além de atalho permanente no `/profile`.
+  - Modal **Central de Acerto Rápido** (`z-[60]`) com abas **Devo** e **A receber**, link direto para cada evento, cópia de chave Pix e quitação em 1 toque.
+- **Lembrete Manual via Web Push com Trava de 24h (`sendDebtReminderAction` + `supabase/v3_debt_reminders.sql`):**
+  - Botão **"Lembrar"** na aba **A receber** da Central e na aba **Acerto** de cada evento (apenas para membros cadastrados).
+  - Nova coluna `event_expense_splits.last_reminded_at` aplicando trava anti-spam de 1 lembrete a cada 24h por dívida e disparo direto via `sendPushToUser` em `src/lib/push.ts`.
+
+### Corrigido
+- **Botão "Criar Viagem" (`EventForm.tsx`):**
+  - Adicionado `noValidate` ao formulário para eliminar bloqueios silenciosos da validação HTML5 nativa (como `min={eventDate}` em `end_date` ou `type="url"` em `soundtrack_url` fora da viewport no mobile), substituindo por validação explícita com banner de erro + toast + foco no campo e tratamento `try/catch` no envio.
+
 ## [3.3.1] - 2026-12-26
 
 ### Adicionado

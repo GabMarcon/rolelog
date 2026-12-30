@@ -10,7 +10,7 @@
 - **Precisão monetária:** todos os valores são salvos em **centavos** (`amount_cents`, `share_cents`) com distribuição exata de centavos de resto na divisão igualitária.
 - **Membros e Convidados:** tanto quem pagou quanto quem divide a conta pode ser membro cadastrado ou convidado do rolê (`guest_name`), facilitando a cobrança por fora.
 - **Simplificação de dívidas:** `calculateSettlements` considera apenas splits com `settled = false` e gera o número mínimo de transferências (algoritmo guloso devedores -> credores).
-- **Quitação e Pix:** exibe botão **"Copiar Pix"** quando o credor tem `profiles.pix_key` cadastrado e botão **"Marcar pago"** (`settled = true`, `settled_at = now()`).
+- **Quitação, Pix e Central de Contas:** exibe botão **"Copiar Pix"** quando o credor tem `profiles.pix_key` cadastrado, **"Marcar pago"** (`settled = true`, `settled_at = now()`) e **"Copiar resumo"** (WhatsApp sem emojis). A **Central de Contas Pendentes** (`PendingDebtsSection.tsx` + `src/lib/pending-debts.ts`) exibe faixa compacta no topo do Feed (`/`) apenas quando há pendências e atalho no `/profile`, com abas **Devo** / **A receber** e botão **"Lembrar"** (`sendDebtReminderAction`) disparando Web Push ao devedor com trava anti-spam de 24h (`last_reminded_at`).
 
 ## 3. Reações, Figurinhas e Stories (`MediaViewerModal.tsx`, `EventStoriesModal.tsx`, `src/app/stickers/actions.ts`)
 - **1 reação por usuário por mídia:** em `interactions` (`type = 'reaction'`), cada usuário tem no máximo 1 reação ativa por foto/vídeo (seja SVG padrão ou figurinha `sticker:<id>`). Clicar na mesma faz toggle off; clicar em outra substitui automaticamente. **Comentários (`type = 'comment'`) não têm limite.**

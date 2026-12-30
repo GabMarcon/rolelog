@@ -22,7 +22,20 @@ export type ExpenseSplitItem = {
   share_cents: number;
   settled: boolean;
   settled_at: string | null;
+  last_reminded_at?: string | null;
 };
+
+export const REMINDER_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+export function isRemindedWithin24h(
+  lastRemindedAt: string | null | undefined,
+  nowMs = Date.now()
+): boolean {
+  if (!lastRemindedAt) return false;
+  const ts = new Date(lastRemindedAt).getTime();
+  if (!Number.isFinite(ts)) return false;
+  return nowMs - ts < REMINDER_COOLDOWN_MS;
+}
 
 export type EventExpenseItem = {
   id: string;

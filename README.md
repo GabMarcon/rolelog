@@ -6,7 +6,7 @@
     <strong>PWA privado mobile-first para grupos de amigos registrarem rolês, viagens, mídias, pérolas, desafios, gamificação e retrospectivas.</strong>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Vers%C3%A3o-3.3.1-ec4899?style=flat-square" alt="Versão 3.3.1" />
+    <img src="https://img.shields.io/badge/Vers%C3%A3o-3.4.0-ec4899?style=flat-square" alt="Versão 3.4.0" />
     <img src="https://img.shields.io/badge/Next.js-15-09090b?style=flat-square&logo=next.js&logoColor=white" alt="Next.js" />
     <img src="https://img.shields.io/badge/TypeScript-5-09090b?style=flat-square&logo=typescript&logoColor=3178c6" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-09090b?style=flat-square&logo=tailwindcss&logoColor=38bdf8" alt="Tailwind CSS" />
@@ -18,11 +18,12 @@
 
 ---
 
-## Funcionalidades (v3.3)
+## Funcionalidades (v3.4)
 
-### Racha-Conta Simplificado e Chave Pix
+### Racha-Conta Simplificado, Central de Contas e Lembrete Push
 - **Divisão Automática (Membros e Convidados):** registro e **edição** de despesas em centavos (`event_expenses` + `event_expense_splits`) com rateio exato entre membros e convidados (`guest_name`), todos marcados por padrão e alternância rápida **"Selecionar todos"** / **"Limpar seleção"**.
 - **Simplificação de Dívidas e Resumo:** algoritmo guloso que calcula o saldo líquido e gera o menor número possível de transferências, com botão **"Copiar Pix"** (`profiles.pix_key`), **"Marcar pago"** e **"Copiar resumo"** (texto limpo pronto para o WhatsApp).
+- **Central de Contas Pendentes e Lembrete Push (24h):** faixa discreta no topo do Feed (`/`) quando há pendências e atalho no `/profile` abrindo o modal **Central de Acerto Rápido** (**Devo** / **A receber**), com botão **"Lembrar"** enviando Web Push manual ao devedor com trava anti-spam de 24h (`last_reminded_at`).
 
 ### Modo Stories, Resenha do Rolê e Álbum Offline
 - **Modo Stories / Highlights:** player em tela cheia (**"Assistir Rolê"**) com `object-contain`, barras de progresso (5s para fotos, reprodução com controle de som para vídeos), segurar para pausar e pílula da trilha sonora (oculto enquanto o Modo Câmera Descartável estiver ativo).
@@ -119,6 +120,7 @@ Execute os scripts da pasta `supabase/` no **SQL Editor** do Supabase exatamente
 7. `supabase/v3_expenses_guests.sql` — libera suporte a convidados (`paid_by_guest_name` e `guest_name`) no Racha-Conta.
 8. `supabase/v3_comments.sql` — cria `event_comments` para a seção Resenha do Rolê com índice e RLS.
 9. `supabase/v3_storage_stats.sql` — cria a função RPC `public.get_db_size_bytes()` usada pelo Monitor de Armazenamento (`/api/system/storage`).
+10. `supabase/v3_debt_reminders.sql` — adiciona `last_reminded_at` em `event_expense_splits` para trava anti-spam de 24h nos lembretes Push.
 
 ---
 

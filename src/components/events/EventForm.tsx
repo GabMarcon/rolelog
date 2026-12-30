@@ -107,6 +107,7 @@ export function EventForm({
   const [disposableCamera, setDisposableCamera] = useState(
     Boolean(initialData?.reveal_at)
   );
+  const [formError, setFormError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const toggleTag = (tag: string) => {
@@ -174,41 +175,96 @@ export function EventForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
 
-    if (!title.trim()) {
-      toast.error("Informe um título.");
+    const trimmedTitle = title.trim();
+    const trimmedDate = eventDate.trim();
+    const trimmedEndDate = eventType === "trip" ? endDate.trim() : "";
+
+    if (!trimmedTitle) {
+      const msg = "Informe um título para o rolê ou viagem.";
+      setFormError(msg);
+      toast.error(msg);
+      document.getElementById("event-title")?.focus();
       return;
     }
 
+    if (!trimmedDate) {
+      const msg =
+        eventType === "trip"
+          ? "Selecione a data de ida da viagem."
+          : "Selecione a data do rolê.";
+      setFormError(msg);
+      toast.error(msg);
+      document.getElementById("event-date")?.focus();
+      return;
+    }
+
+    if (eventType === "trip" && trimmedEndDate && trimmedEndDate < trimmedDate) {
+      const msg = "A data de volta não pode ser anterior à data de ida.";
+      setFormError(msg);
+      toast.error(msg);
+      document.getElementById("event-end-date")?.focus();
+      return;
+    }
+
+    let normalizedSoundtrack = soundtrackUrl.trim();
+    if (
+      normalizedSoundtrack &&
+      !/^https?:\/\//i.test(normalizedSoundtrack)
+    ) {
+      normalizedSoundtrack = `https://${normalizedSoundtrack}`;
+    }
+
     startTransition(async () => {
-      const payload = {
-        event_type: eventType,
-        title,
-        description,
-        event_date: eventDate,
-        end_date: eventType === "trip" ? endDate || null : null,
-        location_name: locationName,
-        lat,
-        lng,
-        vibe_tags: selectedTags,
-        soundtrack_url: soundtrackUrl,
-        disposable_camera: disposableCamera,
-        participant_ids: selectedParticipants,
-        guest_names: guests,
-      };
+      try {
+        const payload = {
+          event_type: eventType,
+          title: trimmedTitle,
+          description,
+          event_date: trimmedDate,
+          end_date: eventType === "trip" ? trimmedEndDate || null : null,
+          location_name: locationName,
+          lat,
+          lng,
+          vibe_tags: selectedTags,
+          soundtrack_url: normalizedSoundtrack,
+          disposable_camera: disposableCamera,
+          participant_ids: selectedParticipants,
+          guest_names: guests,
+        };
 
-      const result = initialData
-        ? await updateEventAction(initialData.id, payload)
-        : await createEventAction(payload);
+        const result = initialData
+          ? await updateEventAction(initialData.id, payload)
+          : await createEventAction(payload);
 
-      if (result?.error) {
-        toast.error(result.error);
+        if (result?.error) {
+          setFormError(result.error);
+          toast.error(result.error);
+        }
+      } catch (err: unknown) {
+        if (
+          typeof err === "object" &&
+          err !== null &&
+          "digest" in err &&
+          String((err as { digest?: string }).digest).startsWith(
+            "NEXT_REDIRECT"
+          )
+        ) {
+          throw err;
+        }
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Erro inesperado ao salvar. Tente novamente.";
+        setFormError(msg);
+        toast.error(msg);
       }
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Seletor destacado: Rolê vs Viagem */}
       <div className="grid grid-cols-2 gap-3">
         <button
@@ -282,7 +338,7 @@ export function EventForm({
             eventType === "trip" ? "grid-cols-2" : "grid-cols-1"
           )}
         >
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <label
               htmlFor="event-date"
               className="flex items-center gap-1.5 text-xs font-medium text-zinc-300"
@@ -294,14 +350,20 @@ export function EventForm({
               id="event-date"
               type="date"
               value={eventDate}
-              onChange={(e) => setEventDate(e.target.value)}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                setEventDate(nextDate);
+                if (endDate && nextDate && endDate < nextDate) {
+                  setEndDate(nextDate);
+                }
+              }}
               required
-              className="rounded-xl border-zinc-800 bg-zinc-950 text-zinc-50 [color-scheme:dark]"
+              className="w-full min-w-0 rounded-xl border-zinc-800 bg-zinc-950 text-zinc-50 [color-scheme:dark]"
             />
           </div>
 
           {eventType === "trip" && (
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="event-end-date"
                 className="flex items-center gap-1.5 text-xs font-medium text-zinc-300"
@@ -318,7 +380,7 @@ export function EventForm({
                 value={endDate}
                 min={eventDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="rounded-xl border-zinc-800 bg-zinc-950 text-zinc-50 [color-scheme:dark]"
+                className="w-full min-w-0 rounded-xl border-zinc-800 bg-zinc-950 text-zinc-50 [color-scheme:dark]"
               />
             </div>
           )}
@@ -440,7 +502,8 @@ export function EventForm({
           </label>
           <Input
             id="event-soundtrack"
-            type="url"
+            type="text"
+            inputMode="url"
             value={soundtrackUrl}
             onChange={(e) => setSoundtrackUrl(e.target.value)}
             placeholder="https://open.spotify.com/track/..."
@@ -589,6 +652,15 @@ export function EventForm({
           aria-label="Ativar Modo Câmera Descartável"
         />
       </div>
+
+      {formError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-200"
+        >
+          {formError}
+        </div>
+      )}
 
       <Button
         type="submit"

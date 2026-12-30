@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Bell,
   Check,
   CheckCircle2,
   Copy,
@@ -26,6 +27,7 @@ import {
   formatBRL,
   getExpensePayerKey,
   getSplitParticipantKey,
+  isRemindedWithin24h,
   memberKey,
   type EventExpenseItem,
   type ProfileWithPix,
@@ -34,6 +36,7 @@ import { cn } from "@/lib/utils";
 import {
   createExpenseAction,
   deleteExpenseAction,
+  sendDebtReminderAction,
   toggleSplitSettledAction,
   updateExpenseAction,
 } from "@/app/events/expense-actions";
@@ -74,6 +77,9 @@ export function EventExpenses({
   const [modalOpen, setModalOpen] = useState(false);
   const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [remindedOverrides, setRemindedOverrides] = useState<
+    Record<string, string>
+  >({});
   const [title, setTitle] = useState("");
   const [amountDisplay, setAmountDisplay] = useState("");
   const [paidByKey, setPaidByKey] = useState(memberKey(currentUserId));
@@ -104,6 +110,51 @@ export function EventExpenses({
     () => calculateSettlements(expenses, allParticipants),
     [expenses, allParticipants]
   );
+
+  const latestReminderByPair = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const exp of expenses) {
+      const pKey = getExpensePayerKey(exp);
+      for (const s of exp.splits) {
+        if (!s.settled && s.last_reminded_at) {
+          const dKey = getSplitParticipantKey(s);
+          const pairKey = `${dKey}->${pKey}`;
+          const prev = map.get(pairKey);
+          if (!prev || s.last_reminded_at > prev) {
+            map.set(pairKey, s.last_reminded_at);
+          }
+        }
+      }
+    }
+    return map;
+  }, [expenses]);
+
+  const handleRemind = (
+    debtorUserId: string,
+    debtorLabel: string,
+    pairKey: string,
+    amountCents: number
+  ) => {
+    startTransition(async () => {
+      const res = await sendDebtReminderAction({
+        eventId,
+        debtorUserId,
+        amountCents,
+      });
+      if (res.error) {
+        toast.error(res.error);
+        return;
+      }
+      if (res.lastRemindedAt) {
+        setRemindedOverrides((prev) => ({
+          ...prev,
+          [pairKey]: res.lastRemindedAt!,
+        }));
+      }
+      toast.success(`Lembrete enviado para ${debtorLabel}.`);
+      router.refresh();
+    });
+  };
 
   const toggleSplitParticipant = (key: string) => {
     setSelectedSplitKeys((prev) =>
@@ -407,6 +458,39 @@ export function EventExpenses({
                       Marcar pago
                     </Button>
                   </div>
+
+                  {transfer.to.userId === currentUserId &&
+                    !transfer.from.isGuest &&
+                    transfer.from.userId && (() => {
+                      const pairKey = `${transfer.from.key}->${transfer.to.key}`;
+                      const lastAt =
+                        remindedOverrides[pairKey] ??
+                        latestReminderByPair.get(pairKey) ??
+                        null;
+                      const alreadyReminded = isRemindedWithin24h(lastAt);
+                      return (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={isPending || alreadyReminded}
+                          onClick={() =>
+                            handleRemind(
+                              transfer.from.userId!,
+                              transfer.from.label,
+                              pairKey,
+                              transfer.amountCents
+                            )
+                          }
+                          className="h-8 w-full rounded-lg border-zinc-800 bg-zinc-900 text-[11px] font-semibold text-zinc-200 hover:border-pink-500/40 hover:text-pink-300 disabled:opacity-60"
+                        >
+                          <Bell
+                            className="mr-1.5 size-3 text-pink-400"
+                            strokeWidth={2}
+                          />
+                          {alreadyReminded ? "Lembrado" : "Lembrar"}
+                        </Button>
+                      );
+                    })()}
                 </div>
               ))
             )}

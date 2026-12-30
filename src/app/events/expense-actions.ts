@@ -5,11 +5,12 @@ import { createClient } from "@/lib/supabase/server";
 import {
   formatBRL,
   guestKey,
+  isRemindedWithin24h,
   memberKey,
   parseParticipantKey,
   splitAmountEqually,
 } from "@/lib/expenses";
-import { sendPushToGroup } from "@/lib/push";
+import { sendPushToGroup, sendPushToUser } from "@/lib/push";
 
 export async function createExpenseAction(payload: {
   eventId: string;
@@ -93,6 +94,8 @@ export async function createExpenseAction(payload: {
   });
 
   revalidatePath(`/events/${payload.eventId}`);
+  revalidatePath("/");
+  revalidatePath("/profile");
   return {};
 }
 
@@ -214,6 +217,8 @@ export async function updateExpenseAction(payload: {
   }
 
   revalidatePath(`/events/${payload.eventId}`);
+  revalidatePath("/");
+  revalidatePath("/profile");
   return {};
 }
 
@@ -293,6 +298,8 @@ export async function toggleSplitSettledAction(payload: {
   }
 
   revalidatePath(`/events/${payload.eventId}`);
+  revalidatePath("/");
+  revalidatePath("/profile");
   return {};
 }
 
@@ -334,5 +341,103 @@ export async function deleteExpenseAction(
   }
 
   revalidatePath(`/events/${eventId}`);
+  revalidatePath("/");
+  revalidatePath("/profile");
   return {};
+}
+
+export async function sendDebtReminderAction(payload: {
+  eventId: string;
+  debtorUserId: string;
+  amountCents: number;
+}): Promise<{ error?: string; lastRemindedAt?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Não autenticado." };
+  }
+
+  if (!payload.debtorUserId || payload.debtorUserId === user.id) {
+    return { error: "Devedor inválido." };
+  }
+
+  const [{ data: creditorExpenses }, { data: eventRow }, { data: creditorProfile }] =
+    await Promise.all([
+      supabase
+        .from("event_expenses")
+        .select("id")
+        .eq("event_id", payload.eventId)
+        .eq("paid_by", user.id),
+      supabase
+        .from("events")
+        .select("title")
+        .eq("id", payload.eventId)
+        .maybeSingle(),
+      supabase
+        .from("profiles")
+        .select("name, nickname")
+        .eq("id", user.id)
+        .maybeSingle(),
+    ]);
+
+  const expenseIds = (creditorExpenses ?? []).map((e) => e.id as string);
+  if (expenseIds.length === 0) {
+    return { error: "Apenas o credor da dívida pode enviar lembrete." };
+  }
+
+  const { data: openSplits, error: splitsErr } = await supabase
+    .from("event_expense_splits")
+    .select("id, last_reminded_at")
+    .in("expense_id", expenseIds)
+    .eq("user_id", payload.debtorUserId)
+    .eq("settled", false);
+
+  if (splitsErr) {
+    console.error("[sendDebtReminderAction] erro ao buscar splits:", splitsErr);
+    return { error: `Erro ao verificar pendência: ${splitsErr.message}` };
+  }
+
+  if (!openSplits || openSplits.length === 0) {
+    return { error: "Nenhuma parcela em aberto encontrada para lembrar." };
+  }
+
+  const alreadyReminded = openSplits.some((s) =>
+    isRemindedWithin24h(s.last_reminded_at as string | null)
+  );
+  if (alreadyReminded) {
+    return { error: "Lembrete já enviado nas últimas 24 horas." };
+  }
+
+  const nowIso = new Date().toISOString();
+  const splitIds = openSplits.map((s) => s.id as string);
+
+  const { error: updErr } = await supabase
+    .from("event_expense_splits")
+    .update({ last_reminded_at: nowIso })
+    .in("id", splitIds);
+
+  if (updErr) {
+    console.error("[sendDebtReminderAction] erro ao atualizar trava 24h:", updErr);
+    return { error: `Erro ao registrar lembrete: ${updErr.message}` };
+  }
+
+  const creditorName =
+    (creditorProfile?.nickname as string | null) ||
+    (creditorProfile?.name as string | null) ||
+    "Membro";
+  const eventTitle = (eventRow?.title as string | null) || "um rolê";
+
+  await sendPushToUser(payload.debtorUserId, {
+    title: "Lembrete do Racha-Conta",
+    body: `Lembrete: você tem ${formatBRL(payload.amountCents)} pendentes com ${creditorName} em ${eventTitle}`,
+    url: `/events/${payload.eventId}`,
+  });
+
+  revalidatePath(`/events/${payload.eventId}`);
+  revalidatePath("/");
+  revalidatePath("/profile");
+  return { lastRemindedAt: nowIso };
 }

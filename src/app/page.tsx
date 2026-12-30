@@ -10,6 +10,8 @@ import {
   type OpenPollData,
 } from "@/components/polls/BoraSection";
 import { RefreshButton } from "@/components/ui/RefreshButton";
+import { PendingDebtsSection } from "@/components/expenses/PendingDebtsSection";
+import { getUserPendingDebts } from "@/lib/pending-debts";
 import type { EventCardData, ProfileSummary } from "@/lib/events";
 
 function findOnThisDayMemory(events: EventCardData[]): OnThisDayMemory | null {
@@ -71,9 +73,10 @@ export default async function HomePage() {
     redirect("/login");
   }
 
-  const [{ data: rawEvents }, { data: rawPolls }] = await Promise.all([
-    supabase
-      .from("events")
+  const [{ data: rawEvents }, { data: rawPolls }, pendingDebts] =
+    await Promise.all([
+      supabase
+        .from("events")
       .select(
         `
       id,
@@ -126,6 +129,7 @@ export default async function HomePage() {
       )
       .eq("status", "open")
       .order("created_at", { ascending: false }),
+    getUserPendingDebts(user.id),
   ]);
 
   const openPolls: OpenPollData[] = (rawPolls ?? []).map((p) => ({
@@ -186,6 +190,7 @@ export default async function HomePage() {
         <h1 className="text-lg font-bold tracking-tight text-zinc-50">Feed</h1>
         <RefreshButton label="Atualizar feed" />
       </div>
+      <PendingDebtsSection summary={pendingDebts} variant="feed" />
       <BoraSection openPolls={openPolls} currentUserId={user.id} />
       {memory && <OnThisDayCard memory={memory} />}
       <EventFeed events={events} />
